@@ -8,4 +8,4 @@
 | FD04 · SAD | `…FD04-Documento SAD_v2.1.docx` y `.pdf` | **Actualizado en la Unidad III** |
 | FD05 · Informe del Proyecto Final | `…FD05-EPIS-Informe ProyectoFinal.docx` | Entregado antes; no se actualizó en esta unidad |
 | FD06 · Propuesta del Proyecto | `…FD06-EPIS-PropuestaProyecto.docx` | Entregado antes; no se actualizó en esta unidad |
-| FD07 · Informe Ágil-Scrum (adicional) | `…FD07-Informe AGIL-SCRUM de FinanceFlow.docx` | Entregado antes; no se actualizó en esta unidad |
+| FD07 · Informe Ágil-Scrum (adicional) | `…FD07-Informe AGIL-SCRUM de FinanceFlow.docx` y `.pdf` | **Actualizado en la Unidad III** |

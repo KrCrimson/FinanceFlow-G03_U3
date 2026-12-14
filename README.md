@@ -23,6 +23,16 @@ Pila tecnológica: React 18 en la web; React Native con Expo en el móvil; Node.
 | Plan de Mantenimiento | Nuevo |
 | Pruebas de Software | Plan y evidencia de casos de prueba |
 | Actas | 11 a 14 |
+| Documentación final | Diccionario de datos, estándar de programación, informe ejecutivo y documentación SCRUM (FD07) actualizados al sistema vigente |
+
+## Documentación final
+
+| Documento | Ubicación |
+|---|---|
+| Diccionario de datos | [`02_Anexos del Proyecto/B_…`](02_Anexos%20del%20Proyecto/B_Documentacion%20adicional%20del%20proyecto) |
+| Estándar de programación | [`02_Anexos del Proyecto/B_…`](02_Anexos%20del%20Proyecto/B_Documentacion%20adicional%20del%20proyecto) |
+| Documentación SCRUM (FD07) | [`01_Formatos del Proyecto`](01_Formatos%20del%20Proyecto), con los planes de iteración y las actas en `02_Anexos del Proyecto/A_…` |
+| Informe ejecutivo | [`02_Anexos del Proyecto/A_…/09_Informe Ejecutivo`](02_Anexos%20del%20Proyecto/A_Documentacion%20trabajada%20en%20clase/09_Informe%20Ejecutivo) |
 
 ## Disposición de carpetas
 
