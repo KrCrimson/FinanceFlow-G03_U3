@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🛡️ FinanceFlow - Portal de Administración Independiente</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #030712; color: #f9fafb; margin: 0; padding: 0; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gray-950 text-gray-100">
+
+  <!-- Modal de Autenticación de Administrador -->
+  <div id="authModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-950/90 backdrop-blur-md">
+    <div class="bg-gray-900 border border-gray-800 p-8 rounded-3xl max-w-md w-full shadow-2xl space-y-6 text-center">
+      <div class="inline-flex p-4 bg-emerald-500/10 text-emerald-400 rounded-2xl text-4xl mb-2 border border-emerald-500/20">
+        🛡️
+      </div>
+      <div>
+        <h2 class="text-2xl font-black text-white tracking-tight">Portal Admin Privado</h2>
+        <p class="text-xs text-gray-400 mt-1">Sistema de Control Independiente de FinanceFlow</p>
+      </div>
+      <div class="space-y-4">
+        <div class="text-left">
+          <label class="block text-xs font-bold text-gray-400 mb-1">Clave de Acceso Administrador</label>
+          <input
+            type="password"
+            id="inputAdminPass"
+            placeholder="••••••••••••"
+            onkeyup="if(event.key === 'Enter') loginAdmin()"
+            class="w-full px-4 py-3 bg-gray-950 border border-gray-800 rounded-xl text-white font-mono font-bold text-sm focus:border-emerald-500 outline-none"
+          />
+        </div>
+        <p id="authError" class="text-xs text-red-400 font-bold hidden">Clave de administrador incorrecta.</p>
+        <button
+          onclick="loginAdmin()"
+          class="w-full py-3.5 bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-black rounded-xl shadow-lg transition-all text-sm cursor-pointer"
+        >
+          Acceder al Dashboard Privado →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Admin Application Container -->
+  <div id="adminApp" class="hidden min-h-screen p-4 md:p-8">
+    <div class="max-w-7xl mx-auto space-y-8">
+      
+      <!-- Top Navigation & Header -->
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center bg-gray-900 border border-gray-800 p-6 rounded-3xl shadow-2xl gap-4">
+        <div>
+          <div class="flex items-center space-x-3 mb-1">
+            <span class="text-3xl">🛡️</span>
+            <h1 class="text-2xl font-black tracking-tight text-white">
+              FinanceFlow Admin (App Independiente)
+            </h1>
+            <span class="bg-emerald-500/20 text-emerald-400 font-extrabold text-xs px-3 py-1 rounded-full border border-emerald-500/30">
+              AISLADO DEL CLIENTE
+            </span>
+          </div>
+          <p class="text-xs text-gray-400">
+            Control de usuarios en tiempo real, validación de transferencias Yape/BCP y métricas de MongoDB Atlas.
+          </p>
+        </div>
+
+        <div class="flex items-center space-x-3">
+          <button
+            onclick="cargarMétricas(); cargarUsuarios(); cargarPagos();"
+            class="bg-emerald-500 hover:bg-emerald-400 text-gray-950 px-5 py-2.5 rounded-2xl font-extrabold text-xs shadow-lg transition-all flex items-center space-x-2 cursor-pointer"
+          >
+            <span>🔄 Refrescar Datos</span>
+          </button>
+          <button
+            onclick="logoutAdmin()"
+            class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-4 py-2.5 rounded-2xl font-bold text-xs transition-all cursor-pointer"
+          >
+            🔒 Salir
+          </button>
+        </div>
+      </div>
+
+      <!-- Banner de Notificación -->
+      <div id="notificationBanner" class="hidden p-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-bold text-xs rounded-2xl"></div>
+
+      <!-- 1. Métricas Principales -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-gray-900 border border-gray-800 p-5 rounded-2xl shadow-lg flex items-center space-x-4">
+          <div class="p-3 bg-blue-500/10 text-blue-400 rounded-xl text-2xl">👤</div>
+          <div>
+            <p class="text-xs font-bold text-gray-400">Total Usuarios Reales</p>
+            <h3 id="statTotalUsuarios" class="text-2xl font-black text-white">...</h3>
+            <p class="text-[10px] text-gray-500 mt-0.5">En MongoDB Atlas</p>
+          </div>
+        </div>
+
+        <div class="bg-gray-900 border border-gray-800 p-5 rounded-2xl shadow-lg flex items-center space-x-4">
+          <div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl text-2xl">⭐</div>
+          <div>
+            <p class="text-xs font-bold text-gray-400">Cuentas Free vs Pro</p>
+            <h3 id="statFreeVsPro" class="text-2xl font-black text-emerald-400">...</h3>
+            <p class="text-[10px] text-emerald-300/80 mt-0.5">Estado de Suscripciones</p>
+          </div>
+        </div>
+
+        <div class="bg-gray-900 border border-gray-800 p-5 rounded-2xl shadow-lg flex items-center space-x-4">
+          <div class="p-3 bg-purple-500/10 text-purple-400 rounded-xl text-2xl">🤖</div>
+          <div>
+            <p class="text-xs font-bold text-gray-400">Peticiones IA Gemini OCR</p>
+            <h3 id="statPeticionesIA" class="text-2xl font-black text-purple-300">...</h3>
+            <p class="text-[10px] text-purple-400/80 mt-0.5">Conteo Real en BD</p>
+          </div>
+        </div>
+
+        <div class="bg-gray-900 border border-gray-800 p-5 rounded-2xl shadow-lg flex items-center space-x-4">
+          <div class="p-3 bg-amber-500/10 text-amber-400 rounded-xl text-2xl">💵</div>
+          <div>
+            <p class="text-xs font-bold text-gray-400">Ingresos Totales Recaudados</p>
+            <h3 id="statIngresos" class="text-2xl font-black text-amber-400">...</h3>
+            <p id="statPagosPendientes" class="text-[10px] text-amber-300/80 mt-0.5">0 pago(s) pendiente(s)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Mapa de Calor Real -->
+      <div class="bg-gray-900 border border-gray-800 p-6 rounded-3xl shadow-xl space-y-4">
+        <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+          <div>
+            <h3 class="font-extrabold text-base text-white">🗺️ Mapa de Calor de Usuarios Reales</h3>
+            <p class="text-xs text-gray-400">Ubicación real de los usuarios registrados en tu base de datos.</p>
+          </div>
+          <span class="text-xs font-bold bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/20">
+            100% Datos Reales BD
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <div class="space-y-3">
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-bold">
+                <span class="text-gray-300">Perú (PE)</span>
+                <span id="heatPeruPercent" class="text-emerald-400">100% (14 usuarios)</span>
+              </div>
+              <div class="w-full bg-gray-950 rounded-full h-2.5 overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full w-full"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-gray-950 p-5 rounded-2xl border border-gray-800 text-center space-y-2">
+            <span class="text-5xl">🇵🇪</span>
+            <h4 class="font-bold text-sm text-emerald-400">100% Comunidad de Perú (PE)</h4>
+            <p class="text-xs text-gray-400 max-w-xs mx-auto">
+              Todas las 14 cuentas activas verificadas provienen de usuarios en Perú.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Verificación de Pagos & Transferencias Yape / BCP -->
+      <div class="bg-gray-900 border border-gray-800 p-6 rounded-3xl shadow-xl space-y-4">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-gray-800 pb-3 gap-3">
+          <div>
+            <h3 class="font-extrabold text-base text-white">📋 Auditoría de Transferencias (Yape / BCP / Tarjetas)</h3>
+            <p class="text-xs text-gray-400">Ingresa el número de operación para buscarlo en tus apps bancarias y aprobar el Pro.</p>
+          </div>
+          <div class="flex gap-2 w-full md:w-auto">
+            <input
+              type="text"
+              id="searchPagoQuery"
+              oninput="cargarPagos()"
+              placeholder="Buscar por N° Operación o Email..."
+              class="px-3.5 py-2 bg-gray-950 border border-gray-800 rounded-xl text-xs text-white outline-none focus:border-emerald-500 flex-1 md:w-64"
+            />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs text-gray-300">
+            <thead class="bg-gray-950 text-gray-400 font-bold uppercase tracking-wider">
+              <tr>
+                <th class="p-3">Fecha</th>
+                <th class="p-3">Email Usuario</th>
+                <th class="p-3">Método</th>
+                <th class="p-3">N° Operación</th>
+                <th class="p-3">Monto</th>
+                <th class="p-3">Estado</th>
+                <th class="p-3 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tablePagosBody" class="divide-y divide-gray-800 font-medium">
+              <tr><td colSpan="7" class="p-4 text-center text-gray-500">Cargando registros...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. Gestor de Usuarios Reales -->
+      <div class="bg-gray-900 border border-gray-800 p-6 rounded-3xl shadow-xl space-y-4">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-gray-800 pb-3 gap-3">
+          <div>
+            <h3 class="font-extrabold text-base text-white">👥 Gestión de Licencias Pro de Usuarios Reales</h3>
+            <p class="text-xs text-gray-400">Activa o retira la versión Pro de cualquier cuenta con 1 clic.</p>
+          </div>
+          <div class="flex gap-2 w-full md:w-auto">
+            <input
+              type="text"
+              id="searchUserQuery"
+              oninput="cargarUsuarios()"
+              placeholder="Filtro por Nombre o Email..."
+              class="px-3.5 py-2 bg-gray-950 border border-gray-800 rounded-xl text-xs text-white outline-none focus:border-emerald-500 flex-1 md:w-64"
+            />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs text-gray-300">
+            <thead class="bg-gray-950 text-gray-400 font-bold uppercase tracking-wider">
+              <tr>
+                <th class="p-3">Nombre</th>
+                <th class="p-3">Email</th>
+                <th class="p-3">Plan</th>
+                <th class="p-3">Consultas IA (OCR)</th>
+                <th class="p-3">Días Restantes Pro</th>
+                <th class="p-3 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tableUsersBody" class="divide-y divide-gray-800 font-medium">
+              <tr><td colSpan="6" class="p-4 text-center text-gray-500">Cargando usuarios...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const API_BASE =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1"
+        ? "http://localhost:5000/api/admin"
+        : "https://financeflow-backend-4fbw.onrender.com/api/admin";
+
+    // Define aquí tu clave local; no la subas al repositorio. La seguridad real la da la API.
+    const CLAVE_PORTAL = "";
+
+    function checkAuth() {
+      const pass = localStorage.getItem("admin_secret_pass");
+      if (CLAVE_PORTAL && pass === "ok") {
+        document.getElementById("authModal").classList.add("hidden");
+        document.getElementById("adminApp").classList.remove("hidden");
+        cargarMétricas();
+        cargarUsuarios();
+        cargarPagos();
+      }
+    }
+
+    function loginAdmin() {
+      const input = (document.getElementById("inputAdminPass").value || "").trim();
+      if (CLAVE_PORTAL && input === CLAVE_PORTAL) {
+        localStorage.setItem("admin_secret_pass", "ok");
+        document.getElementById("authError").classList.add("hidden");
+        checkAuth();
+      } else {
+        document.getElementById("authError").classList.remove("hidden");
+      }
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem("admin_secret_pass");
+      location.reload();
+    }
+
+    function showNotify(msg) {
+      const b = document.getElementById("notificationBanner");
+      b.innerText = "✅ " + msg;
+      b.classList.remove("hidden");
+      setTimeout(() => b.classList.add("hidden"), 4000);
+    }
+
+    async function cargarMétricas() {
+      try {
+        const res = await fetch(`${API_BASE}/metrics`);
+        const d = await res.json();
+        if (d.success) {
+          document.getElementById("statTotalUsuarios").innerText = d.totalUsuarios;
+          document.getElementById("statFreeVsPro").innerText = `${d.usuariosPro} PRO / ${d.usuariosFree} FREE`;
+          document.getElementById("statPeticionesIA").innerText = `${d.consultasIA} peticiones`;
+          document.getElementById("statIngresos").innerText = `S/ ${(d.ingresosTotales || 0).toFixed(2)}`;
+          document.getElementById("statPagosPendientes").innerText = `${d.pagosPendientes || 0} pago(s) pendiente(s)`;
+          document.getElementById("heatPeruPercent").innerText = `100% (${d.totalUsuarios} usuarios)`;
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    async function cargarUsuarios() {
+      try {
+        const q = document.getElementById("searchUserQuery").value || "";
+        const res = await fetch(`${API_BASE}/usuarios?q=${encodeURIComponent(q)}`);
+        const d = await res.json();
+        const tbody = document.getElementById("tableUsersBody");
+        if (!d.success || !d.usuarios.length) {
+          tbody.innerHTML = `<tr><td colSpan="6" class="p-4 text-center text-gray-500">No se encontraron usuarios.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = d.usuarios.map(u => `
+          <tr class="hover:bg-gray-800/40">
+            <td class="p-3 font-bold text-white">${u.nombre || "Usuario"}</td>
+            <td class="p-3 font-mono text-gray-300">${u.email}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-black ${u.esPremium ? 'bg-emerald-500/20 text-emerald-400' : 'bg-gray-800 text-gray-400'}">${u.esPremium ? 'PRO' : 'FREE'}</span></td>
+            <td class="p-3 font-mono text-purple-300">${u.conteoOcrMes || 0} peticiones</td>
+            <td class="p-3 font-mono font-bold">${u.esPremium ? '30 días' : '0 días (Free)'}</td>
+            <td class="p-3 text-right">
+              <button onclick="toggleUser('${u._id}', ${!u.esPremium})" class="px-3 py-1.5 rounded-xl font-bold text-[11px] cursor-pointer ${u.esPremium ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}">
+                ${u.esPremium ? '🔄 Cambiar a FREE' : '⭐ Otorgar PRO'}
+              </button>
+            </td>
+          </tr>
+        `).join("");
+      } catch (e) { console.error(e); }
+    }
+
+    async function cargarPagos() {
+      try {
+        const q = document.getElementById("searchPagoQuery").value || "";
+        const res = await fetch(`${API_BASE}/pagos?q=${encodeURIComponent(q)}`);
+        const d = await res.json();
+        const tbody = document.getElementById("tablePagosBody");
+        if (!d.success || !d.pagos.length) {
+          tbody.innerHTML = `<tr><td colSpan="7" class="p-4 text-center text-gray-500">No hay pagos registrados.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = d.pagos.map(p => `
+          <tr class="hover:bg-gray-800/40">
+            <td class="p-3 font-mono">${new Date(p.creadoEn).toLocaleDateString()}</td>
+            <td class="p-3 font-bold text-white">${p.email}</td>
+            <td class="p-3 uppercase font-bold text-purple-400">${p.metodo}</td>
+            <td class="p-3 font-mono font-bold text-emerald-400">${p.nroOperacion}</td>
+            <td class="p-3 font-black text-amber-400">S/ ${(p.monto || 19.9).toFixed(2)}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.estado === 'aprobado' ? 'bg-emerald-500/20 text-emerald-300' : p.estado === 'rechazado' ? 'bg-red-500/20 text-red-300' : 'bg-amber-500/20 text-amber-300'}">${p.estado.toUpperCase()}</span></td>
+            <td class="p-3 text-right space-x-1">
+              ${p.estado !== 'aprobado' ? `<button onclick="aprobarPago('${p._id}', 'aprobado')" class="bg-emerald-600 text-white font-bold px-2 py-1 rounded text-[10px] cursor-pointer">✓ Aprobar</button>` : ''}
+              ${p.estado !== 'rechazado' ? `<button onclick="aprobarPago('${p._id}', 'rechazado')" class="bg-red-600 text-white font-bold px-2 py-1 rounded text-[10px] cursor-pointer">✕ Rechazar</button>` : ''}
+            </td>
+          </tr>
+        `).join("");
+      } catch (e) { console.error(e); }
+    }
+
+    async function toggleUser(id, esPremium) {
+      const res = await fetch(`${API_BASE}/toggle-premium`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: id, esPremium }),
+      });
+      const d = await res.json();
+      if (d.success) {
+        showNotify(d.message);
+        cargarUsuarios();
+        cargarMétricas();
+      }
+    }
+
+    async function aprobarPago(id, nuevoEstado) {
+      const res = await fetch(`${API_BASE}/aprobar-pago`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pagoId: id, nuevoEstado }),
+      });
+      const d = await res.json();
+      if (d.success) {
+        showNotify(d.message);
+        cargarPagos();
+        cargarUsuarios();
+        cargarMétricas();
+      }
+    }
+
+    checkAuth();
+  </script>
+</body>
+</html>

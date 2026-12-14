@@ -1,0 +1,29 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "ReportesPage" as P
+participant "pagosService" as W
+participant "Router /api/pagos" as R
+database "usuarios" as M
+participant "exportUtils\n(navegador)" as X
+U -> P : pulsa exportar a Excel o PDF
+P -> W : getEstadoPlan()
+W -> R : GET /estado-plan (auth)
+R -> M : Usuario.findById
+R --> W : plan
+alt plan Free
+P --> P : abre PaywallModal
+else plan Pro
+P -> X : exportToExcel o exportToPDF(movimientos filtrados)
+X --> P : archivo .csv o vista de impresión
+end
+@enduml

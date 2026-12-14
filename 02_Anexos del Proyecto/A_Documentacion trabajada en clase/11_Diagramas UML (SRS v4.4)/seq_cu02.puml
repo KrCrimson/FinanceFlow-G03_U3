@@ -1,0 +1,73 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Invitado" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Pide iniciar sesión
+S --> U : Muestra el formulario: email, contraseña
+U -> S : Ingresa sus datos: email, contraseña
+activate S
+S -> S : Comprueba el formato: email válido, contraseña ≥ 6
+alt formato inválido
+  S --> U : Señala el campo incorrecto: «Email inválido» / «Mínimo 6 caracteres»
+else formato válido
+  S -> S : Cuenta los intentos fallidos: origen, 15 min
+  alt más de 5 intentos
+    S --> U : Avisa: «Demasiados intentos; reintente en 15 minutos»
+  else dentro del límite
+    S -> S : Busca la cuenta activa: email
+    S -> S : Comprueba la contraseña
+    alt cuenta inexistente, dada de baja o contraseña errónea
+      S --> U : Avisa: «Usuario o contraseña incorrectos»
+    else credenciales correctas
+      alt la cuenta tiene MFA activo
+        S --> U : Entrega un permiso temporal: 5 min y pide el código del segundo paso: «Verificación en dos pasos»
+        deactivate S
+        loop hasta verificar, volver o vencer el token
+          U -> S : Comprueba: código de 6 dígitos o código de recuperación
+          activate S
+          alt código vacío
+            S --> U : Avisa: «Ingresa el código de 6 dígitos»
+          else token vencido
+            S --> U : Avisa: «La verificación expiró. Inicie sesión de nuevo»
+          else cuenta bloqueada (5 fallos)
+            S --> U : Avisa: «Demasiados intentos fallidos. Intente de nuevo en unos minutos»
+          else código incorrecto o ya usado
+            S --> U : Avisa: «Código incorrecto»
+          else código válido
+            S -> S : Anula el código usado
+            S -> S : Abre la sesión: 7 días, con segundo factor
+            S --> U : Muestra el panel principal
+          end
+          deactivate S
+        end
+      else sin MFA
+        S -> S : Abre la sesión: 7 días
+        alt la cuenta es de administrador
+          S --> U : Lleva a «Perfil»: «La verificación en dos pasos es obligatoria»
+        else usuario común
+          S --> U : Muestra el panel principal
+        end
+      end
+    end
+  end
+end
+opt falla la conexión
+  S --> U : Muestra en rojo el error de comunicación
+end
+opt ya tenía la sesión abierta
+  S --> U : Lleva directo al panel principal
+end
+opt la sesión de 7 días venció
+  S --> U : Vuelve a pedir el inicio de sesión
+end
+@enduml

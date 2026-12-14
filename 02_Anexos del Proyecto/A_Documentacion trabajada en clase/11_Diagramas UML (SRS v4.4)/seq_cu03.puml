@@ -1,0 +1,46 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Invitado" as U
+participant "FinanceFlow\n(sistema)" as S
+participant "Servicio de correo" as X
+U -> S : Elige «¿Olvidaste tu contraseña?»
+S --> U : Muestra el formulario: email
+U -> S : Envía el enlace: email
+activate S
+S -> S : Comprueba el formato: email
+alt campo vacío o formato inválido
+  S --> U : Avisa: «Por favor ingresa tu email» / «Por favor ingresa un email válido»
+else formato válido
+  S -> S : Busca la cuenta: email
+  alt no existe cuenta con ese correo
+    S --> U : Avisa: «No existe un usuario con ese email»
+  else cuenta encontrada
+    S -> S : Genera el enlace de recuperación: un solo uso, vigencia 10 min
+    S -> X : Envía el correo: email, enlace
+    activate X
+    X --> U : Entrega el correo: enlace
+    deactivate X
+    S --> U : Confirma: «¡Enlace enviado con éxito!»
+  end
+end
+deactivate S
+opt cuarta solicitud en una hora
+  S --> U : Avisa que debe volver a intentar en 1 hora
+end
+opt el correo no está disponible
+  S --> U : Avisa que se contacte al administrador
+end
+opt falla la conexión
+  S --> U : Avisa: «Error al procesar la solicitud»
+end
+@enduml

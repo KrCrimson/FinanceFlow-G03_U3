@@ -1,0 +1,53 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam ArrowColor #1F3864
+skinparam packageBorderColor #1F3864
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam componentBackgroundColor #EAF1FB
+skinparam componentBorderColor #1F3864
+skinparam objectBackgroundColor #EAF1FB
+skinparam objectBorderColor #1F3864
+skinparam nodeBorderColor #1F3864
+skinparam databaseBackgroundColor #EAF7EF
+skinparam classAttributeIconSize 0
+hide circle
+
+node "Navegador" {
+  component "Aplicación web React" as W
+}
+node "Teléfono Android" {
+  component "App Expo / React Native" as A
+  component "SDK client.js" as S
+}
+node "API Node.js + Express" {
+  component "Seguridad: Helmet, CORS,\nlímites de solicitudes, JWT, Zod" as SEG
+  component "Controladores" as C
+  component "Servicios" as SV
+  component "Modelos Mongoose" as MO
+  component "Manejo de errores\ny Sentry" as E
+}
+database "MongoDB Atlas" as DB
+cloud "Servicios externos" {
+  component "Google Gemini" as G
+  component "Culqi" as CQ
+  component "Correo\n(Brevo/Resend/SMTP)" as CO
+  component "Sentry" as SE
+}
+A --> S
+W --> SEG : REST / HTTPS
+S --> SEG : REST / HTTPS
+SEG --> C
+C --> SV
+SV --> MO
+C --> E
+MO --> DB
+SV --> G
+SV --> CO
+C --> CQ
+E --> SE
+
+@enduml

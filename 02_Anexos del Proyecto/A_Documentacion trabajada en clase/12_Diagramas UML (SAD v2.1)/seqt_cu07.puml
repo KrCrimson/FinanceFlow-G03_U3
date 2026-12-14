@@ -1,0 +1,44 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "MovimientoFormPage" as P
+participant "useImageToMovimiento" as W
+participant "Router /api/movimientos" as R
+participant "movimientos.controller" as C
+participant "ocr.service" as S
+database "usuarios" as M
+participant "Google Gemini" as X
+U -> P : elige la imagen
+P -> W : procesar(imagen)
+W -> R : POST /ocr
+R -> C : analizarComprobante
+C -> M : Usuario.findById
+alt sin consentimiento
+C --> W : 403 pide consentimiento
+U -> P : acepta
+W -> R : POST /ocr/consentimiento
+C -> M : Usuario.updateOne(fecha)
+else cupo Free agotado
+C --> W : 403 límite mensual
+else puede leer
+C -> M : findOneAndUpdate(aparta una lectura)
+C -> S : analizarComprobante(imagen)
+S -> X : pide tipo, nombre, monto, categoría
+alt falla o supera 30 s
+C -> M : Usuario.updateOne(devuelve la lectura)
+C --> W : 500 { error }
+else lectura correcta
+C --> W : 200 { data }
+W --> P : completa el formulario
+end
+end
+@enduml

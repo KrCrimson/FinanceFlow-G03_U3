@@ -1,0 +1,33 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "PaywallModal" as P
+participant "pagosService" as W
+participant "Router /api/pagos" as R
+database "usuarios y pagos" as M
+participant "Culqi" as X
+U -> P : ingresa la tarjeta o Yape en la ventana de Culqi
+P -> X : pide el token de pago
+X --> P : token de un solo uso
+P -> W : crearCargoCulqi(token)
+W -> R : POST /crear-cargo-culqi (auth)
+R -> M : Usuario.findById
+R -> X : POST /v2/charges
+alt cargo rechazado
+R --> W : error con el motivo
+else aprobado
+R -> M : usuario.save() (Plan Pro)
+R -> M : nuevoPago.save()
+R --> W : éxito
+W --> P : "¡Cuenta Pro Activada con Éxito!"
+end
+@enduml

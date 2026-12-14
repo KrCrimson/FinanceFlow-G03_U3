@@ -1,0 +1,37 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam ArrowColor #1F3864
+skinparam packageBorderColor #1F3864
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam componentBackgroundColor #EAF1FB
+skinparam componentBorderColor #1F3864
+skinparam objectBackgroundColor #EAF1FB
+skinparam objectBorderColor #1F3864
+skinparam nodeBorderColor #1F3864
+skinparam databaseBackgroundColor #EAF7EF
+skinparam classAttributeIconSize 0
+hide circle
+
+top to bottom direction
+package "FinanceFlow (monorepo)" {
+  folder "backend/\nAPI Express en capas\npruebas unitarias y de integración" as B
+  folder "frontend/\nReact (web)\ny sus pruebas" as F
+  folder "mobile/\nExpo (Android)\ny sus pruebas" as M
+  folder "sdk/\ncliente de la API\ntests/" as S
+  folder "documentacion/\n01-producto … 07-gestion" as D
+  folder "scripts/ y .githooks/\ndetección de secretos" as SC
+  folder ".github/workflows/\nci.yml" as CI
+}
+M ..> S : file:../sdk
+S ..> B : HTTP
+F ..> B : HTTP
+CI ..> B : prueba
+CI ..> F : prueba
+CI ..> S : prueba
+CI ..> M : empaqueta
+
+@enduml

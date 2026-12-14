@@ -1,0 +1,86 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam packageBackgroundColor #FBFCFE
+skinparam packageBorderColor #7F7F7F
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+hide empty members
+skinparam classFontSize 11
+class "AlertasComponent" as frontend_src_components_AlertasComponent_jsx <<componente>> {
+}
+class "CajaChicaModal" as frontend_src_components_CajaChicaModal_jsx <<componente>> {
+}
+class "PlanificadorCompras" as frontend_src_components_PlanificadorCompras_jsx <<componente>> {
+}
+class "ReabrirModal" as frontend_src_components_ReabrirModal_jsx <<componente>> {
+}
+class "TutorialModal" as frontend_src_components_TutorialModal_jsx <<componente>> {
+}
+class "useAnalisisGastos" as frontend_src_hooks_useAnalisisGastos_js <<hook>> {
+  + useAnalisisGastos()
+}
+class "useMovimientos" as frontend_src_hooks_useMovimientos_js <<hook>> {
+  + useMovimientos()
+}
+class "DashboardPage" as frontend_src_pages_DashboardPage_jsx <<pantalla>> {
+}
+class "cierresService" as frontend_src_services_cierresService_js <<servicio>> {
+  + crearCierre()
+  + getResumenPeriodo()
+  + getCierres()
+  + getCierresPendientes()
+  + reabrirCierre()
+}
+class "movimientos-adapter" as frontend_src_services_movimientos_adapter_js <<adaptador>> {
+  + getMovimientos()
+  + createMovimiento()
+  + updateMovimiento()
+  + inhabilitarMovimiento()
+  + getMovimientoById()
+  + getIngresos()
+  + getEgresos()
+  + getResumen()
+  + enableSDK()
+  + disableSDK()
+  + updateToken()
+  + getAdapterStats()
+}
+class "usuarios-adapter" as frontend_src_services_usuarios_adapter_js <<adaptador>> {
+  + getProfile()
+  + updateProfile()
+  + changePassword()
+  + getUserSettings()
+  + updateUserSettings()
+  + getUserActivity()
+  + deleteAccount()
+  + updateToken()
+  + getAdapterStats()
+}
+class "currency" as frontend_src_utils_currency_js <<utilidad>> {
+  + CURRENCIES()
+  + getCurrencySymbol()
+  + setCurrencySymbol()
+}
+frontend_src_components_CajaChicaModal_jsx ..> frontend_src_services_cierresService_js
+frontend_src_components_ReabrirModal_jsx ..> frontend_src_services_cierresService_js
+frontend_src_hooks_useAnalisisGastos_js ..> frontend_src_hooks_useMovimientos_js
+frontend_src_hooks_useMovimientos_js ..> frontend_src_services_movimientos_adapter_js
+frontend_src_pages_DashboardPage_jsx ..> frontend_src_components_AlertasComponent_jsx
+frontend_src_pages_DashboardPage_jsx ..> frontend_src_components_CajaChicaModal_jsx
+frontend_src_pages_DashboardPage_jsx ..> frontend_src_components_PlanificadorCompras_jsx
+frontend_src_pages_DashboardPage_jsx ..> frontend_src_components_ReabrirModal_jsx
+frontend_src_pages_DashboardPage_jsx ..> frontend_src_components_TutorialModal_jsx
+frontend_src_pages_DashboardPage_jsx ..> frontend_src_hooks_useAnalisisGastos_js
+frontend_src_pages_DashboardPage_jsx ..> frontend_src_hooks_useMovimientos_js
+frontend_src_pages_DashboardPage_jsx ..> frontend_src_services_cierresService_js
+frontend_src_pages_DashboardPage_jsx ..> frontend_src_services_movimientos_adapter_js
+frontend_src_pages_DashboardPage_jsx ..> frontend_src_services_usuarios_adapter_js
+frontend_src_pages_DashboardPage_jsx ..> frontend_src_utils_currency_js
+@enduml

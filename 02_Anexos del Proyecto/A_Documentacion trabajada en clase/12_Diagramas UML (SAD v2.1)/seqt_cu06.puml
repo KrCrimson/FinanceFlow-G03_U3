@@ -1,0 +1,39 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "MovimientoFormPage" as P
+participant "movimientos-adapter" as W
+participant "Router /api/movimientos" as R
+participant "movimientos.controller" as C
+participant "movimientos.service" as S
+database "movimientos" as M
+U -> P : completa el formulario y guarda
+P -> W : createMovimiento(datos)
+W -> R : POST /api/movimientos
+R -> R : auth y validate(crearMovimientoSchema)
+R -> C : crearMovimiento
+C -> S : crearMovimiento({datos, userId del token})
+alt fecha futura
+S --> C : error
+else
+S -> S : cierresService.esPeriodoCerrado
+S -> M : Cierre.findOne
+alt periodo cerrado
+S --> C : error
+C --> W : 400 { error }
+else abierto
+S -> M : movimiento.save()
+C --> W : 201 movimiento
+W --> P : "¡Movimiento registrado exitosamente!"
+end
+end
+@enduml

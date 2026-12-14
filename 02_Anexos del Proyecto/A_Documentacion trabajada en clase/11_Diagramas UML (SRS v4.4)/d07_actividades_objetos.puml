@@ -1,0 +1,45 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam activityBackgroundColor #EAF1FB
+skinparam activityBorderColor #1F3864
+skinparam activityDiamondBackgroundColor #FFF4D6
+skinparam activityDiamondBorderColor #7F6000
+skinparam swimlaneBorderColor #7F7F7F
+
+|Usuario|
+start
+:Elige la foto del comprobante;
+:Comprobante : imagen]
+|FinanceFlow|
+:Verifica el cupo de lecturas;
+if (¿Hay cupo o es Plan Pro?) then (sí)
+  :Lee el comprobante;
+  :Datos propuestos : sin confirmar]
+  :Completa el formulario;
+  |Usuario|
+  :Revisa y corrige los datos;
+  :Presiona Guardar Movimiento;
+  |FinanceFlow|
+  if (¿Fecha válida y periodo abierto?) then (sí)
+    :Registra el movimiento;
+    :Movimiento : activo]
+    :Recalcula el balance;
+    :Balance : actualizado]
+    :Evalúa las alertas de gasto;
+    if (¿Se superan los umbrales?) then (sí)
+      :Alerta : generada]
+    else (no)
+      :Muestra «¡Todo bajo control!»;
+    endif
+  else (no)
+    :Informa el motivo;
+  endif
+else (no)
+  :Informa que se agotó el cupo\ny ofrece el Plan Pro;
+endif
+stop
+@enduml

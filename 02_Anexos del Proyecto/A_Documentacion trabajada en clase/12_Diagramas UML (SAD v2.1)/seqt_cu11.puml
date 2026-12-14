@@ -1,0 +1,37 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "DashboardPage /\nPlanificadorCompras" as P
+participant "movimientos-adapter" as W
+participant "Router /api/movimientos" as R
+participant "movimientos.controller" as C
+participant "movimientos.service" as S
+database "movimientos" as M
+U -> P : crea una meta
+P -> W : createMovimiento(estado: planificado)
+W -> R : POST /api/movimientos
+R -> C : crearMovimiento
+C -> S : crearMovimiento
+S -> M : save()
+C --> W : 201
+U -> P : marca la meta como comprada
+P -> W : updateMovimiento(id, estado: activo)
+W -> R : PUT /:id
+R -> C : editarMovimiento
+C -> S : editarMovimiento
+S -> M : findById, verifica periodo y findByIdAndUpdate
+alt periodo cerrado
+C --> W : 400 { error }
+else
+C --> W : 200
+end
+@enduml

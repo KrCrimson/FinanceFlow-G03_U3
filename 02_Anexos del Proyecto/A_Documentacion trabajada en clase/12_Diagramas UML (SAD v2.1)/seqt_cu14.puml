@@ -1,0 +1,39 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "DashboardPage /\nCajaChicaModal" as P
+participant "cierresService" as W
+participant "Router /api/cierres" as R
+participant "cierres.controller" as C
+participant "cierres.service" as S
+database "cierres y movimientos" as M
+U -> P : abre el arqueo de ayer
+P -> W : getResumenPeriodo(diario, fecha)
+W -> R : GET /resumen (auth)
+R -> C : obtenerResumen
+C -> S : obtenerResumenPeriodo
+S -> M : Movimiento.find
+C --> W : 200 ingresos y egresos
+U -> P : escribe el dinero contado
+P -> W : crearCierre(diario)
+W -> R : POST /
+R -> C : crearCierre
+C -> S : crearCierre
+S -> M : Usuario.findById y Cierre.findOne
+alt el día ya tiene cierre
+C --> W : 400 { error }
+else
+S -> S : saldo esperado y diferencia
+S -> M : cierre.save()
+C --> W : 201
+end
+@enduml

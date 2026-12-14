@@ -1,0 +1,89 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam packageBackgroundColor #FBFCFE
+skinparam packageBorderColor #7F7F7F
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+hide empty members
+skinparam classFontSize 11
+class "movimiento.model" as backend_database_movimiento_model_js <<entidad>> {
+  + tipo : {ingreso | egreso}  [obligatorio]
+  + nombre : Texto  [obligatorio]
+  + monto : Número  [obligatorio]
+  + categoria : Texto  [obligatorio]
+  + userId : Referencia(Usuario)  [obligatorio]
+  + fecha : Fecha  [obligatorio]
+  + estado : {activo | inactivo | planificado} = activo
+  + esRecurrente : Booleano = falso
+  + creadoEn : Fecha = ahora
+  + actualizadoEn : Fecha = ahora
+}
+class "pago.model" as backend_database_pago_model_js <<entidad>> {
+  + usuario : Referencia(Usuario)  [obligatorio]
+  + email : Texto  [obligatorio]
+  + metodo : {yape | bcp | culqi | card} = yape
+  + nroOperacion : Texto  [obligatorio]
+  + monto : Número = 19.9
+  + estado : {pendiente | aprobado | rechazado} = pendiente
+  + creadoEn : Fecha = ahora
+  + actualizadoEn : Fecha = ahora
+}
+class "usuario.model" as backend_database_usuario_model_js <<entidad>> {
+  + nombre : Texto  [obligatorio]
+  + email : Texto  [único, obligatorio]
+  + passwordHash : Texto  [obligatorio]
+  + creadoEn : Fecha = ahora
+  + actualizadoEn : Fecha = ahora
+  + estado : {activo | inactivo} = activo
+  + rol : {user | admin} = user
+  + fondoFijo : Número = 1000
+  + resetPasswordToken : Texto
+  + resetPasswordExpires : Fecha
+  + esPremium : Booleano = falso
+  + planTipo : {free | pro} = free
+  + conteoOcrMes : Número = 0
+  + ultimoReinicioOcr : Fecha = ahora
+  + lastPaymentId : Texto
+  + consentimiento.politicaVersion : Texto
+  + consentimiento.aceptadoEn : Fecha
+  + consentimiento.ocrAceptadoEn : Fecha
+  + mfaActivo : Booleano = falso
+  + mfaSecreto : Texto
+  + mfaSecretoPendiente : Texto
+  + mfaUltimoPaso : Número = 0
+  + mfaCodigosRecuperacion : Lista de Texto = [ ]
+  + mfaActivadoEn : Fecha
+  + mfaIntentosFallidos : Número = 0
+  + mfaBloqueadoHasta : Fecha
+}
+class "auth" as backend_middlewares_auth_js <<middleware>> {
+  + auth()
+}
+class "admin.router" as backend_routes_admin_router_js <<router>> {
+  + GET /api/admin/metrics
+  + GET /api/admin/usuarios
+  + POST /api/admin/toggle-premium
+  + GET /api/admin/pagos
+  + POST /api/admin/aprobar-pago
+}
+class "pagos.router" as backend_routes_pagos_router_js <<router>> {
+  + POST /api/pagos/solicitar-pro
+  + POST /api/pagos/checkout-directo
+  + POST /api/pagos/crear-cargo-culqi
+  + POST /api/pagos/toggle-dev-plan
+  + GET /api/pagos/estado-plan
+}
+backend_middlewares_auth_js ..> backend_database_usuario_model_js
+backend_routes_admin_router_js ..> backend_database_pago_model_js
+backend_routes_admin_router_js ..> backend_database_usuario_model_js
+backend_routes_pagos_router_js ..> backend_database_pago_model_js
+backend_routes_pagos_router_js ..> backend_database_usuario_model_js
+backend_routes_pagos_router_js ..> backend_middlewares_auth_js
+@enduml

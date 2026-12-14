@@ -1,0 +1,45 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "ProfilePage /\nMfaSection" as P
+participant "mfaService" as W
+participant "Router /api/usuarios" as R
+participant "usuarios.controller" as C
+participant "usuarios.service" as S
+database "usuarios" as M
+U -> P : pulsa «Activar verificación en dos pasos»
+P -> W : configurarMfa()
+W -> R : POST /mfa/configurar
+R -> R : auth y mfaLimiter
+R -> C : mfaConfigurar
+C -> S : mfaIniciarConfiguracion
+S -> S : totp.generarSecreto y cifrar
+S -> M : usuario.save() (pendiente)
+C --> W : 200 QR y clave manual
+U -> P : escribe el código
+P -> W : activarMfa(código)
+W -> R : POST /mfa/activar
+C -> S : mfaActivar
+S -> S : totp.verificarTotp
+alt código incorrecto
+C --> W : 400 { error }
+else correcto
+S -> M : save(mfaActivo y códigos de recuperación)
+C --> W : 200 códigos
+end
+opt desactivar
+U -> P : contraseña y código
+W -> R : POST /mfa/desactivar
+C -> S : mfaDesactivar
+S -> M : findById y save()
+end
+@enduml

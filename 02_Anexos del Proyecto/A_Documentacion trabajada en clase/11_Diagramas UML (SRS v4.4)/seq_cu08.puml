@@ -1,0 +1,38 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Autenticado" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Pide desactivar un movimiento: movimiento
+activate S
+S --> U : Muestra: «Desactivando…»
+S -> S : Comprueba: movimiento propio y periodo abierto
+alt movimiento ajeno o inexistente
+  S --> U : Avisa: «Movimiento no encontrado / No autorizado para modificar este movimiento»
+else periodo cerrado
+  S --> U : Avisa: «No se puede desactivar un movimiento perteneciente a un período cerrado»
+else permitido
+  S -> S : Cambia el estado: activo → inactivo
+  S --> U : Confirma: «Movimiento desactivado correctamente»
+  S --> U : Actualiza el panel: totales, fila atenuada y tachada
+end
+deactivate S
+opt falla la conexión
+  S --> U : Avisa: «Error al desactivar movimiento»; sigue activo
+end
+opt el movimiento ya está inactivo
+  S --> U : No ofrece el botón; muestra «Inactivo»
+end
+opt el mes está cerrado
+  S --> U : Muestra «Cerrado» en lugar del botón
+end
+@enduml

@@ -1,0 +1,20 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam stateBackgroundColor #EAF1FB
+skinparam stateBorderColor #1F3864
+skinparam stateStartColor #1F3864
+skinparam stateEndColor #1F3864
+[*] --> Pendiente : solicitud de pago\n(Yape o banco)
+[*] --> Aprobado : cobro aprobado por la pasarela
+Pendiente --> Aprobado : el administrador aprueba
+Pendiente --> Rechazado : el administrador rechaza
+Aprobado --> Rechazado : el administrador rechaza
+Rechazado --> Aprobado : el administrador aprueba
+Aprobado --> [*]
+Rechazado --> [*]
+@enduml

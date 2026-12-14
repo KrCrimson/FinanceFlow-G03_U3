@@ -1,0 +1,72 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam packageBackgroundColor #FBFCFE
+skinparam packageBorderColor #7F7F7F
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+hide empty members
+skinparam classFontSize 11
+class "movimientos.controller" as backend_controllers_movimientos_controller_js <<controlador>> {
+  + crearMovimiento()
+  + listarMovimientos()
+  + editarMovimiento()
+  + inhabilitarMovimiento()
+  + crearMovimientoHistorico()
+  + aceptarConsentimientoOcr()
+  + analizarComprobante()
+}
+class "movimiento.model" as backend_database_movimiento_model_js <<entidad>> {
+  + tipo : {ingreso | egreso}  [obligatorio]
+  + nombre : Texto  [obligatorio]
+  + monto : Número  [obligatorio]
+  + categoria : Texto  [obligatorio]
+  + userId : Referencia(Usuario)  [obligatorio]
+  + fecha : Fecha  [obligatorio]
+  + estado : {activo | inactivo | planificado} = activo
+  + esRecurrente : Booleano = falso
+  + creadoEn : Fecha = ahora
+  + actualizadoEn : Fecha = ahora
+}
+class "auth" as backend_middlewares_auth_js <<middleware>> {
+  + auth()
+}
+class "validate" as backend_middlewares_validate_js <<middleware>> {
+  + validate()
+}
+class "movimientos" as backend_routes_movimientos_js <<router>> {
+  + POST /api/movimientos
+  + GET /api/movimientos
+  + PUT /api/movimientos/:id
+  + PATCH /api/movimientos/:id/inhabilitar
+  + PATCH /api/movimientos/:id/inactivar
+  + POST /api/movimientos/historico
+  + POST /api/movimientos/ocr
+  + POST /api/movimientos/ocr/consentimiento
+}
+class "movimiento.schema" as backend_schemas_movimiento_schema_js <<esquema>> {
+}
+class "movimientos.service" as backend_services_movimientos_service_js <<servicio>> {
+  + crearMovimiento()
+  + listarMovimientos()
+  + editarMovimiento()
+  + inhabilitarMovimiento()
+  + crearMovimientoHistorico()
+}
+class "ocr.service" as backend_services_ocr_service_js <<servicio>> {
+  + analizarComprobante()
+}
+backend_controllers_movimientos_controller_js ..> backend_services_movimientos_service_js
+backend_controllers_movimientos_controller_js ..> backend_services_ocr_service_js
+backend_routes_movimientos_js ..> backend_controllers_movimientos_controller_js
+backend_routes_movimientos_js ..> backend_middlewares_auth_js
+backend_routes_movimientos_js ..> backend_middlewares_validate_js
+backend_routes_movimientos_js ..> backend_schemas_movimiento_schema_js
+backend_services_movimientos_service_js ..> backend_database_movimiento_model_js
+@enduml

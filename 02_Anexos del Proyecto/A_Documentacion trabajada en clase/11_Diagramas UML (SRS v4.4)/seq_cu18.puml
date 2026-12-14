@@ -1,0 +1,36 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Autenticado" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Elige «Eliminar cuenta»
+activate S
+S --> U : Pide confirmación: «¿Eliminar cuenta?»
+deactivate S
+alt el usuario cancela
+  U -> S : Cancela
+  S --> U : Cierra la ventana
+else el usuario confirma
+  U -> S : Confirma la eliminación
+  activate S
+  S --> U : Muestra: «Eliminando…»
+  alt falla o cuenta no encontrada
+    S --> U : Avisa: «Error al eliminar la cuenta»
+  else éxito
+    S -> S : Marca la cuenta: estado eliminado conserva los registros
+    S --> U : Confirma: «Cuenta eliminada correctamente. Redirigiendo…»
+    S -> S : Borra la sesión guardada en el equipo (2 s)
+    S --> U : Muestra el inicio de sesión
+  end
+  deactivate S
+end
+@enduml

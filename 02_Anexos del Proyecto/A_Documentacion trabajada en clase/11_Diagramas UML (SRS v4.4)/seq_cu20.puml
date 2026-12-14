@@ -1,0 +1,54 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Autenticado" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Abre «Recordatorios»
+activate S
+S -> S : Calcula los totales pendientes y busca vencimientos: ≤ 3 días
+S --> U : Muestra la pantalla: totales, avisos críticos, lista
+deactivate S
+U -> S : Pide guardar el recordatorio: tipo, descripción, monto, vencimiento, contacto
+activate S
+alt campos obligatorios vacíos
+  S --> U : Avisa: «Por favor completa todos los campos requeridos.»
+else completos
+  S -> S : Guarda el recordatorio: estado pendiente
+  S --> U : Confirma: «Recordatorio guardado correctamente.»
+end
+deactivate S
+opt cambiar estado
+  U -> S : Marca como pagado: recordatorio o vuelve a marcar como pendiente: recordatorio
+  S -> S : Cambia el estado: pendiente ⇄ pagado
+  S --> U : Actualiza la etiqueta y los totales
+end
+opt filtrar
+  U -> S : Elige un filtro: Todos o Me prestaron o Presté o Cuentas
+  S --> U : Muestra la lista: filtrada
+end
+opt eliminar
+  U -> S : Elimina: recordatorio
+  S --> U : Pregunta: «¿Seguro que deseas eliminar este recordatorio?»
+  U -> S : Acepta
+  S -> S : Elimina el recordatorio
+  S --> U : Actualiza la lista y los totales
+end
+opt no se puede guardar o cargar
+  S --> U : Muestra el motivo en rojo
+end
+opt no confirma la eliminación
+  S --> U : No elimina nada
+end
+opt no se puede eliminar
+  S --> U : Avisa: «No se pudo eliminar el recordatorio.»
+end
+@enduml

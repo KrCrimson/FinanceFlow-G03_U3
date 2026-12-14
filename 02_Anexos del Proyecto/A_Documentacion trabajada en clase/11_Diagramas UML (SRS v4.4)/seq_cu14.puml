@@ -1,0 +1,61 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Autenticado" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Abre el panel
+activate S
+S -> S : Busca el arqueo de ayer
+S --> U : Muestra el aviso de arqueo: ingresos y egresos de ayer
+deactivate S
+alt arqueo rápido
+  U -> S : Elige «Sí, todo cuadra»
+  S -> S : Registra el arqueo: contado esperado, «Verificación diaria rápida»
+  S --> U : Confirma: «Cierre diario registrado exitosamente»
+else registrar arqueo
+  U -> S : Elige registrar el arqueo
+  activate S
+  S --> U : Muestra que está trabajando: «Calculando balance del periodo…»
+  S -> S : Suma ingresos y egresos: día
+  S --> U : Muestra el resumen de caja: saldo inicial, ingresos, egresos, saldo esperado
+  deactivate S
+  U -> S : Escribe el dinero contado: monto
+  S --> U : Muestra el resultado: cuadra o faltante o sobrante
+  U -> S : Confirma el cierre: saldo inicial, dinero físico, comentario
+  activate S
+  alt dinero físico vacío
+    S --> U : Avisa: «Por favor digite el dinero físico en caja»
+  else día ya conciliado
+    S --> U : Avisa: «Ya existe un cierre diario para el periodo»
+  else válido
+    S -> S : Registra el arqueo: esperado, contado, diferencia, comentario
+    S --> U : Confirma: «Cierre diario registrado exitosamente»
+    S --> U : Oculta el aviso de arqueo
+  end
+  deactivate S
+else posponer
+  U -> S : Elige «Posponer»
+  S --> U : Oculta el aviso
+end
+opt no se puede calcular el resumen
+  S --> U : Muestra el error y permite cerrar la ventana
+end
+opt hay faltante o sobrante
+  S --> U : Lo muestra en rojo o amarillo; puede confirmar igual
+end
+opt elige «Cancelar»
+  S --> U : Cierra la ventana sin registrar
+end
+opt falla la conexión
+  S --> U : Muestra el error y conserva los datos escritos
+end
+@enduml

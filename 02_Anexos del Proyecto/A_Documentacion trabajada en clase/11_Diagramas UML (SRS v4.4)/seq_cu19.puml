@@ -1,0 +1,58 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Autenticado" as U
+participant "FinanceFlow\n(sistema)" as S
+participant "Pasarela de pagos" as X
+U -> S : Elige «Hazte Pro»
+activate S
+S --> U : Muestra los beneficios: Plan Pro, S/ 19.90
+deactivate S
+U -> S : Paga: S/ 19.90
+activate S
+S --> U : Muestra: «Iniciando Pago Seguro…»
+alt pasarela no configurada o no disponible
+  S --> U : Avisa: «La pasarela de pago aún no está configurada» / «No se pudo cargar Culqi»
+else disponible
+  S -> X : Abre la ventana de pago: S/ 19.90, tarjeta o Yape
+  activate X
+  U -> X : Ingresa los datos de pago
+  alt el usuario cierra la ventana
+    U -> X : Cierra la ventana
+    X --> S : sin pago
+    S --> U : Habilita el botón
+  else pago procesado
+    X --> S : autorización de un solo uso
+    S -> X : Cobra: S/ 19.90, correo
+    alt cobro rechazado
+      X --> S : rechazo
+      S --> U : Avisa: «El cargo fue rechazado»
+    else cobro aprobado
+      X --> S : cobro aprobado
+      deactivate X
+      S -> S : Activa el Plan Pro y registra el pago: aprobado
+      S --> U : Confirma: «¡Cuenta Pro Activada con Éxito!»
+      S --> U : Recarga la pantalla con las funciones Pro
+    end
+  end
+end
+deactivate S
+opt ya es Pro
+  S --> U : Muestra «Cuenta Pro Activa» y no ofrece la compra
+end
+opt la pasarela repite el mismo cobro
+  S -> S : No vuelve a registrar el pago
+end
+opt el medio de pago no es admitido
+  S --> U : Avisa: «Este método de pago aún no está soportado.»
+end
+@enduml

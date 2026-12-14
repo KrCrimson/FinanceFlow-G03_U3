@@ -1,0 +1,52 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Autenticado" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Abre el panel
+activate S
+S -> S : Busca el cierre del mes anterior
+S --> U : Muestra el aviso de cierre mensual
+deactivate S
+U -> S : Elige «Cerrar Mes»
+activate S
+S --> U : Muestra que está trabajando: «Calculando balance del periodo…»
+S -> S : Suma los ingresos y egresos del mes
+S --> U : Muestra el resumen de caja y pide confirmación con contraseña
+deactivate S
+U -> S : Confirma el cierre: saldo inicial, dinero físico, comentario, contraseña
+activate S
+alt dinero físico o contraseña vacíos
+  S --> U : Avisa: «Por favor digite el dinero físico en caja / Se requiere la contraseña para cerrar el mes»
+else contraseña incorrecta
+  S --> U : Avisa: «Contraseña incorrecta»
+else mes ya cerrado
+  S --> U : Avisa: «Ya existe un cierre mensual para el periodo»
+else válido
+  S -> S : Registra el cierre del mes y bloquea los movimientos del mes
+  S --> U : Confirma: «Cierre mensual registrado exitosamente»
+  S --> U : Muestra el panel actualizado: sin aviso rojo
+end
+deactivate S
+opt elige «Posponer»
+  S --> U : Oculta el aviso mientras siga en el panel
+end
+opt elige «Cancelar»
+  S --> U : Cierra la ventana sin registrar
+end
+opt el mes tiene dos o más meses de antigüedad
+  S --> U : Lo da por cerrado sin este trámite
+end
+opt falla la conexión
+  S --> U : Muestra el error y deja la ventana abierta
+end
+@enduml

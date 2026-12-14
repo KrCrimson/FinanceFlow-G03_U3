@@ -1,0 +1,70 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam ArrowColor #1F3864
+skinparam packageBorderColor #1F3864
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam componentBackgroundColor #EAF1FB
+skinparam componentBorderColor #1F3864
+skinparam objectBackgroundColor #EAF1FB
+skinparam objectBorderColor #1F3864
+skinparam nodeBorderColor #1F3864
+skinparam databaseBackgroundColor #EAF7EF
+skinparam classAttributeIconSize 0
+hide circle
+
+package "Aplicación web (frontend/, Vercel)" as WEB {
+  [pages]
+  [components]
+  [hooks]
+  [services y adaptadores] as SW
+  [utils] as UW
+}
+package "App móvil (mobile/, APK)" as MOV {
+  [screens]
+  [components móviles] as CM
+  [services/api.js] as AM
+  [utils móviles] as UM
+}
+package "sdk/ (@financeflow/sdk)" as SDK {
+  [client.js]
+}
+package "API (backend/, Render)" as API {
+  [routes]
+  [middlewares]
+  [schemas]
+  [controllers]
+  [services]
+  [database (modelos)] as DB
+}
+database "MongoDB Atlas" as M
+cloud "Externos" {
+  [Google Gemini] as G
+  [Culqi] as CQ
+  [Correo] as CO
+}
+pages --> components
+pages --> hooks
+hooks --> SW
+pages --> UW
+screens --> CM
+screens --> AM
+screens --> UM
+AM --> [client.js]
+SW ..> routes : HTTPS + JWT
+[client.js] ..> routes : HTTPS + JWT
+routes --> middlewares
+middlewares --> schemas
+routes --> controllers
+controllers --> services
+services --> DB
+routes --> DB : admin, pagos,\nrecordatorios
+DB --> M
+services --> G
+services --> CO
+routes --> CQ : pagos
+
+@enduml

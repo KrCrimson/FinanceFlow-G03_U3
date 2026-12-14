@@ -1,0 +1,36 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "RegisterPage" as P
+participant "auth-adapter\n/ authService" as W
+participant "Router /api/usuarios" as R
+participant "usuarios.controller" as C
+participant "usuarios.service" as S
+database "usuarios" as M
+U -> P : envía nombre, correo, contraseña y acepta la política
+P -> W : register(datos)
+W -> R : POST /register
+R -> R : validate(registerSchema)
+R -> C : register
+C -> S : register(datos)
+S -> M : Usuario.findOne(email)
+alt el correo ya existe
+M --> S : documento
+S --> C : error
+C --> W : 400 { error }
+else correo libre
+S -> S : bcrypt.hash(password)
+S -> M : usuario.save() con consentimiento
+C --> W : 201
+W --> P : registro exitoso
+end
+@enduml

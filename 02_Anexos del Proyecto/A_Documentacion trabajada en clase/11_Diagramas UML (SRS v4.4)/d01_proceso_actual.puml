@@ -1,0 +1,38 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam activityBackgroundColor #EAF1FB
+skinparam activityBorderColor #1F3864
+skinparam activityDiamondBackgroundColor #FFF4D6
+skinparam activityDiamondBorderColor #7F6000
+skinparam swimlaneBorderColor #7F7F7F
+
+|Persona|
+start
+:Gasta o recibe dinero;
+if (¿Recuerda anotarlo?) then (sí)
+  |Registro manual|
+  :Anota el movimiento en un cuaderno\no en una hoja de cálculo;
+else (no)
+  |Persona|
+  :El movimiento queda sin registrar;
+endif
+|Persona|
+:Guarda o pierde el comprobante en papel;
+repeat
+  :Sigue con sus gastos del mes;
+repeat while (¿Terminó el mes?) is (no) not (sí)
+|Registro manual|
+:Suma a mano ingresos y gastos;
+|Persona|
+if (¿La suma coincide con su dinero?) then (sí)
+  :Da por bueno el mes;
+else (no)
+  :Busca el error sin saber dónde está;
+endif
+:Decide sus compras sin una referencia clara;
+stop
+@enduml

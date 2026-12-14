@@ -1,0 +1,56 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Autenticado" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Elige la pestaña: «Planificador de Compras»
+activate S
+S -> S : Calcula el saldo disponible: balance ≥ 0
+S --> U : Muestra las metas: avance saldo / monto, «¡Listo para comprar!» si lo cubre
+deactivate S
+U -> S : Añade una meta de compra: producto, monto
+activate S
+alt nombre vacío o monto no válido
+  S --> U : Avisa: «Por favor ingresa un nombre y un monto válido.»
+else datos válidos
+  S -> S : Guarda la meta: egreso, estado planificado
+  S --> U : Muestra las metas: actualizadas
+end
+deactivate S
+alt el usuario concreta la compra
+  U -> S : Marca la meta como comprada: meta
+  S --> U : Pregunta: «¿Deseas cerrar [meta] y registrar el egreso…?»
+  alt confirma
+    U -> S : Acepta
+    S -> S : Cambia el estado: planificado → activo, fecha hoy
+    S --> U : Muestra las metas: sin la meta
+  end
+else el usuario descarta la meta
+  U -> S : Descarta la meta: meta
+  S --> U : Pregunta: «¿Estás seguro de borrar o cancelar la planificación?»
+  U -> S : Acepta
+  S -> S : Cambia el estado: planificado → inactivo
+  S --> U : Muestra las metas: sin la meta
+end
+opt no confirma la compra
+  S --> U : No cambia nada
+end
+opt la compra no se puede registrar
+  S --> U : Avisa: «Error al registrar compra»; la meta sigue
+end
+opt no hay saldo disponible
+  S --> U : Muestra las metas con 0 % de avance
+end
+opt falla la conexión
+  S --> U : Muestra el error en lugar del planificador
+end
+@enduml

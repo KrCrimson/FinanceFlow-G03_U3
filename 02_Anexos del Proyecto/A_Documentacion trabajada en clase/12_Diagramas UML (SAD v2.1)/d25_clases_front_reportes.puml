@@ -1,0 +1,65 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam packageBackgroundColor #FBFCFE
+skinparam packageBorderColor #7F7F7F
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+hide empty members
+skinparam classFontSize 11
+class "Graficos" as frontend_src_components_Graficos_jsx <<componente>> {
+}
+class "PaywallModal" as frontend_src_components_PaywallModal_jsx <<componente>> {
+}
+class "RecordatoriosPage" as frontend_src_pages_RecordatoriosPage_jsx <<pantalla>> {
+}
+class "ReportesPage" as frontend_src_pages_ReportesPage_jsx <<pantalla>> {
+}
+class "movimientos-adapter" as frontend_src_services_movimientos_adapter_js <<adaptador>> {
+  + getMovimientos()
+  + createMovimiento()
+  + updateMovimiento()
+  + inhabilitarMovimiento()
+  + getMovimientoById()
+  + getIngresos()
+  + getEgresos()
+  + getResumen()
+  + enableSDK()
+  + disableSDK()
+  + updateToken()
+  + getAdapterStats()
+}
+class "pagosService" as frontend_src_services_pagosService_js <<servicio>> {
+  + solicitarPlanPro()
+  + checkoutDirectoPro()
+  + crearCargoCulqi()
+  + getEstadoPlan()
+  + toggleDevPlan()
+}
+class "recordatoriosService" as frontend_src_services_recordatoriosService_js <<servicio>> {
+  + getRecordatorios()
+  + crearRecordatorio()
+  + actualizarRecordatorio()
+  + eliminarRecordatorio()
+}
+class "exportUtils" as frontend_src_utils_exportUtils_js <<utilidad>> {
+  + exportToExcel()
+  + exportToPDF()
+}
+class "logger" as frontend_src_utils_logger_js <<utilidad>> {
+}
+frontend_src_components_PaywallModal_jsx ..> frontend_src_services_pagosService_js
+frontend_src_pages_RecordatoriosPage_jsx ..> frontend_src_services_recordatoriosService_js
+frontend_src_pages_ReportesPage_jsx ..> frontend_src_components_Graficos_jsx
+frontend_src_pages_ReportesPage_jsx ..> frontend_src_components_PaywallModal_jsx
+frontend_src_pages_ReportesPage_jsx ..> frontend_src_services_movimientos_adapter_js
+frontend_src_pages_ReportesPage_jsx ..> frontend_src_services_pagosService_js
+frontend_src_pages_ReportesPage_jsx ..> frontend_src_utils_exportUtils_js
+frontend_src_pages_ReportesPage_jsx ..> frontend_src_utils_logger_js
+@enduml

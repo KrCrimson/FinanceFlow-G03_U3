@@ -1,0 +1,31 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "ReportesPage" as P
+participant "movimientos-adapter\ny pagosService" as W
+participant "Routers movimientos\ny pagos" as R
+participant "movimientos.controller" as C
+participant "movimientos.service" as S
+database "MongoDB" as M
+U -> P : abre «Reportes»
+P -> W : getMovimientos()
+W -> R : GET /api/movimientos (auth)
+R -> C : listarMovimientos
+C -> S : listarMovimientos(userId)
+S -> M : Movimiento.find
+C --> W : 200 movimientos
+P -> W : getEstadoPlan()
+W -> R : GET /api/pagos/estado-plan
+R -> M : Usuario.findById y Pago.findOne
+R --> W : 200 plan
+P -> P : arma resumen y gráficos
+@enduml

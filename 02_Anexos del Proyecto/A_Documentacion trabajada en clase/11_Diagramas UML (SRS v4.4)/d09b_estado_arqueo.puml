@@ -1,0 +1,19 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam stateBackgroundColor #EAF1FB
+skinparam stateBorderColor #1F3864
+skinparam stateStartColor #1F3864
+skinparam stateEndColor #1F3864
+[*] --> Pendiente : comienza un nuevo día
+Pendiente --> Pospuesto : posponer
+Pospuesto --> Pendiente : se vuelve a abrir el panel
+Pendiente --> Conciliado : arqueo registrado\n(o «Sí, todo cuadra»)
+Conciliado --> [*]
+state Pospuesto : Solo oculta el aviso\nmientras el usuario está\nen el panel.
+state Conciliado : Queda constancia del dinero\ncontado y de la diferencia.
+@enduml

@@ -1,0 +1,41 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Autenticado" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Abre «Reportes»
+activate S
+S --> U : Muestra que está trabajando: «Generando reportes…»
+S -> S : Reúne los datos: movimientos, plan
+alt falla de conexión
+  S --> U : Avisa: «Error al cargar reportes» y ofrece reintentar
+else datos obtenidos
+  S --> U : Muestra el resumen general: ingresos, egresos, balance, movimientos por categoría
+end
+deactivate S
+opt el usuario revisa los gráficos
+  U -> S : Elige la pestaña: «Gráficos»
+  activate S
+  alt sin movimientos
+    S --> U : Avisa: «Agrega algunos movimientos para ver los gráficos»
+  else con movimientos
+    S --> U : Muestra los gráficos: gastos por categoría, ingresos por categoría, tendencias 6 meses, balance mensual
+    S --> U : Muestra los promedios: promedios
+  end
+  deactivate S
+end
+opt el usuario revisa el listado
+  U -> S : Elige la pestaña: «Movimientos»
+  S --> U : Muestra el listado
+  note right of S : filtros en CU-10, exportación en CU-21
+end
+@enduml

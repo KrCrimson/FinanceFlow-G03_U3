@@ -1,0 +1,45 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "LoginPage" as P
+participant "auth-adapter\n/ authService" as W
+participant "Router /api/usuarios" as R
+participant "usuarios.controller" as C
+participant "usuarios.service" as S
+database "usuarios" as M
+U -> P : correo y contraseña
+P -> W : login(email, password)
+W -> R : POST /login
+R -> R : loginLimiter y validate(loginSchema)
+R -> C : login
+C -> S : login(email, password)
+S -> M : Usuario.findOne(email)
+S -> S : bcrypt.compare
+alt credenciales incorrectas
+C --> W : 401
+else mfaActivo
+C -> C : jwt.sign (temporal, 5 min)
+C --> W : 200 { mfaRequerido, mfaToken }
+U -> P : código de 6 dígitos
+P -> W : loginMfa(mfaToken, código)
+W -> R : POST /login/mfa
+R -> C : loginMfa
+C -> C : jwt.verify(mfaToken)
+C -> S : mfaVerificarLogin
+S -> M : Usuario.findById y save()
+C --> W : 200 { token, usuario }
+else sin MFA
+C -> C : jwt.sign (7 días)
+C --> W : 200 { token, usuario }
+end
+W --> P : guarda la sesión y abre el panel
+@enduml

@@ -1,0 +1,139 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam packageBackgroundColor #FBFCFE
+skinparam packageBorderColor #7F7F7F
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+hide empty members
+skinparam classFontSize 11
+class "usuarios.controller" as backend_controllers_usuarios_controller_js <<controlador>> {
+  + register()
+  + login()
+  + loginMfa()
+  + mfaConfigurar()
+  + mfaActivar()
+  + mfaDesactivar()
+  + crearUsuario()
+  + listarUsuarios()
+  + editarUsuario()
+  + inhabilitarUsuario()
+  + getProfile()
+  + updateProfile()
+  + deleteProfile()
+  + forgotPassword()
+  + verifyResetToken()
+  + resetPassword()
+}
+class "usuario.model" as backend_database_usuario_model_js <<entidad>> {
+  + nombre : Texto  [obligatorio]
+  + email : Texto  [único, obligatorio]
+  + passwordHash : Texto  [obligatorio]
+  + creadoEn : Fecha = ahora
+  + actualizadoEn : Fecha = ahora
+  + estado : {activo | inactivo} = activo
+  + rol : {user | admin} = user
+  + fondoFijo : Número = 1000
+  + resetPasswordToken : Texto
+  + resetPasswordExpires : Fecha
+  + esPremium : Booleano = falso
+  + planTipo : {free | pro} = free
+  + conteoOcrMes : Número = 0
+  + ultimoReinicioOcr : Fecha = ahora
+  + lastPaymentId : Texto
+  + consentimiento.politicaVersion : Texto
+  + consentimiento.aceptadoEn : Fecha
+  + consentimiento.ocrAceptadoEn : Fecha
+  + mfaActivo : Booleano = falso
+  + mfaSecreto : Texto
+  + mfaSecretoPendiente : Texto
+  + mfaUltimoPaso : Número = 0
+  + mfaCodigosRecuperacion : Lista de Texto = [ ]
+  + mfaActivadoEn : Fecha
+  + mfaIntentosFallidos : Número = 0
+  + mfaBloqueadoHasta : Fecha
+}
+class "auth" as backend_middlewares_auth_js <<middleware>> {
+  + auth()
+}
+class "isAdmin" as backend_middlewares_isAdmin_js <<middleware>> {
+  + isAdmin()
+}
+class "rateLimit" as backend_middlewares_rateLimit_js <<middleware>> {
+  + loginLimiter()
+  + forgotPasswordLimiter()
+  + mfaLimiter()
+}
+class "validate" as backend_middlewares_validate_js <<middleware>> {
+  + validate()
+}
+class "usuarios" as backend_routes_usuarios_js <<router>> {
+  + POST /api/usuarios/register
+  + POST /api/usuarios/login
+  + POST /api/usuarios/login/mfa
+  + POST /api/usuarios/mfa/configurar
+  + POST /api/usuarios/mfa/activar
+  + POST /api/usuarios/mfa/desactivar
+  + GET /api/usuarios/me
+  + PUT /api/usuarios/me
+  + DELETE /api/usuarios/me
+  + POST /api/usuarios/forgot-password
+  + POST /api/usuarios/verify-reset-token
+  + POST /api/usuarios/reset-password
+  + GET /api/usuarios/test-email-config
+}
+class "auth.schema" as backend_schemas_auth_schema_js <<esquema>> {
+}
+class "usuarios.service" as backend_services_usuarios_service_js <<servicio>> {
+  + register()
+  + login()
+  + esAdministrador()
+  + mfaIniciarConfiguracion()
+  + mfaActivar()
+  + mfaVerificarLogin()
+  + mfaDesactivar()
+  + crearUsuario()
+  + listarUsuarios()
+  + editarUsuario()
+  + inhabilitarUsuario()
+  + eliminarUsuario()
+  + obtenerUsuarioPorId()
+  + createMailTransporter()
+  + forgotPassword()
+  + verifyResetToken()
+  + resetPassword()
+}
+class "totp" as backend_utils_totp_js <<utilidad>> {
+  + base32Codificar()
+  + base32Decodificar()
+  + hotp()
+  + totp()
+  + pasoDe()
+  + verificarTotp()
+  + generarSecreto()
+  + urlOtpauth()
+  + cifrar()
+  + descifrar()
+  + generarCodigosRecuperacion()
+  + consumirCodigoRecuperacion()
+  + pareceRecuperacion()
+  + hashRecuperacion()
+}
+backend_controllers_usuarios_controller_js ..> backend_services_usuarios_service_js
+backend_middlewares_auth_js ..> backend_database_usuario_model_js
+backend_middlewares_isAdmin_js ..> backend_database_usuario_model_js
+backend_routes_usuarios_js ..> backend_controllers_usuarios_controller_js
+backend_routes_usuarios_js ..> backend_middlewares_auth_js
+backend_routes_usuarios_js ..> backend_middlewares_isAdmin_js
+backend_routes_usuarios_js ..> backend_middlewares_rateLimit_js
+backend_routes_usuarios_js ..> backend_middlewares_validate_js
+backend_routes_usuarios_js ..> backend_schemas_auth_schema_js
+backend_services_usuarios_service_js ..> backend_database_usuario_model_js
+backend_services_usuarios_service_js ..> backend_utils_totp_js
+@enduml

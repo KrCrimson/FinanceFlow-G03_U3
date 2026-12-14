@@ -1,0 +1,17 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam stateBackgroundColor #EAF1FB
+skinparam stateBorderColor #1F3864
+skinparam stateStartColor #1F3864
+skinparam stateEndColor #1F3864
+[*] --> Free : registrar cuenta
+Free --> Pro : pago aprobado\n(pasarela o administrador)\no el administrador otorga el plan
+Pro --> Free : el administrador retira el plan
+state Free : 5 lecturas de comprobantes al mes;\nsin exportación.
+state Pro : Lecturas de comprobantes sin límite;\ncon exportación a Excel y PDF.
+@enduml

@@ -1,0 +1,105 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam ArrowColor #1F3864
+skinparam packageBorderColor #1F3864
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam componentBackgroundColor #EAF1FB
+skinparam componentBorderColor #1F3864
+skinparam objectBackgroundColor #EAF1FB
+skinparam objectBorderColor #1F3864
+skinparam nodeBorderColor #1F3864
+skinparam databaseBackgroundColor #EAF7EF
+skinparam classAttributeIconSize 0
+hide circle
+class Cierre <<Mongoose>> {
+  userId : ObjectId
+  tipo : String
+  periodo : String
+  fondoFijo : Number
+  ingresosTotales : Number
+  egresosTotales : Number
+  saldoEsperado : Number
+  saldoFisico : Number
+  diferencia : Number
+  comentarios : String
+  creadoEn : Date
+}
+class Log <<Mongoose>> {
+  accion : String
+  usuarioId : ObjectId
+  movimientoId : ObjectId
+  fecha : Date
+  descripcion : String
+}
+class Movimiento <<Mongoose>> {
+  tipo : String
+  nombre : String
+  monto : Number
+  categoria : String
+  userId : ObjectId
+  fecha : Date
+  estado : String
+  esRecurrente : Boolean
+  creadoEn : Date
+  actualizadoEn : Date
+}
+class Pago <<Mongoose>> {
+  usuario : ObjectId
+  email : String
+  metodo : String
+  nroOperacion : String
+  monto : Number
+  estado : String
+  creadoEn : Date
+  actualizadoEn : Date
+}
+class Recordatorio <<Mongoose>> {
+  userId : ObjectId
+  tipo : String
+  descripcion : String
+  monto : Number
+  fechaVencimiento : Date
+  contacto : String
+  estado : String
+  creadoEn : Date
+  actualizadoEn : Date
+}
+class Usuario <<Mongoose>> {
+  nombre : String
+  email : String
+  passwordHash : String
+  creadoEn : Date
+  actualizadoEn : Date
+  estado : String
+  rol : String
+  fondoFijo : Number
+  resetPasswordToken : String
+  resetPasswordExpires : Date
+  esPremium : Boolean
+  planTipo : String
+  conteoOcrMes : Number
+  ultimoReinicioOcr : Date
+  lastPaymentId : String
+  consentimiento.politicaVersion : String
+  consentimiento.aceptadoEn : Date
+  consentimiento.ocrAceptadoEn : Date
+  mfaActivo : Boolean
+  mfaSecreto : String
+  mfaSecretoPendiente : String
+  mfaUltimoPaso : Number
+  mfaCodigosRecuperacion : String[]
+  mfaActivadoEn : Date
+  mfaIntentosFallidos : Number
+  mfaBloqueadoHasta : Date
+}
+Usuario "1" -- "0..*" Movimiento : userId
+Usuario "1" -- "0..*" Cierre : userId
+Usuario "1" -- "0..*" Recordatorio : userId
+Usuario "1" -- "0..*" Pago : usuario
+Usuario "1" -- "0..*" Log : usuarioId
+Movimiento "0..1" -- "0..*" Log : movimientoId
+@enduml

@@ -1,0 +1,44 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 140
+skinparam ActivityBackgroundColor #EAF1FB
+skinparam ActivityBorderColor #1F3864
+skinparam ActivityDiamondBackgroundColor #FFF6E0
+skinparam ActivityDiamondBorderColor #1F3864
+skinparam ArrowColor #1F3864
+skinparam SwimlaneBorderColor #7F7F7F
+
+|Desarrollador|
+start
+:Crea una rama con el cambio;
+:Hook pre-commit y pre-push:\nbusca secretos;
+:Abre un pull request;
+|GitHub Actions|
+fork
+  :Backend: auditoría,\nunitarias e integración;
+fork again
+  :Web: auditoría y pruebas;
+fork again
+  :SDK: pruebas;
+fork again
+  :Móvil: empaqueta la app;
+end fork
+if (¿Todo en verde?) then (no)
+  |Desarrollador|
+  :Corrige y vuelve a subir;
+  stop
+else (sí)
+endif
+|Desarrollador|
+:Fusiona en main;
+|Render y Vercel|
+:Despliegan la API y la web\ndesde main;
+|Desarrollador|
+if (¿Cambia la app móvil?) then (sí)
+  :Compila el APK con Expo EAS;
+else (no)
+endif
+stop
+
+@enduml

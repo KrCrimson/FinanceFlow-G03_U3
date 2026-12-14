@@ -1,0 +1,51 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam ArrowColor #1F3864
+skinparam packageBorderColor #1F3864
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam componentBackgroundColor #EAF1FB
+skinparam componentBorderColor #1F3864
+skinparam objectBackgroundColor #EAF1FB
+skinparam objectBorderColor #1F3864
+skinparam nodeBorderColor #1F3864
+skinparam databaseBackgroundColor #EAF7EF
+skinparam classAttributeIconSize 0
+hide circle
+
+object "ana : Usuario" as U {
+  nombre = "Ana Pérez"
+  planTipo = "free"
+  conteoOcrMes = 2
+  mfaActivo = false
+  consentimiento.politicaVersion = "v1.0-2026-11-20"
+}
+object "m1 : Movimiento" as M1 {
+  tipo = "egreso"
+  nombre = "Almuerzo"
+  monto = 12.50
+  categoria = "Comida"
+  estado = "activo"
+}
+object "m2 : Movimiento" as M2 {
+  tipo = "ingreso"
+  nombre = "Sueldo"
+  monto = 1500.00
+  categoria = "Sueldo"
+  estado = "activo"
+  esRecurrente = true
+}
+object "c1 : Cierre" as C1 {
+  tipo = "diario"
+  periodo = "2026-12-10"
+  saldoEsperado = 2487.50
+  diferencia = 0
+}
+U -- M1 : userId
+U -- M2 : userId
+U -- C1 : userId
+
+@enduml

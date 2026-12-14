@@ -1,0 +1,78 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 170
+skinparam shadowing false
+skinparam linetype ortho
+skinparam defaultFontName Arial
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+hide circle
+hide methods
+entity "Usuario" as U {
+  * Correo electrónico
+  --
+  Nombre
+  Contraseña
+  Tipo de cuenta (usuario o administrador)
+  Estado (activa o dada de baja)
+  Plan (Free o Pro)
+  Fondo fijo de caja
+  Fecha de registro
+  Aceptación de la política de privacidad
+  Verificación en dos pasos (sí o no)
+}
+entity "Movimiento" as M {
+  * Número de movimiento
+  --
+  Tipo (ingreso o egreso)
+  Nombre
+  Monto
+  Categoría
+  Fecha
+  Estado (activo, inactivo o planificado)
+  Se repite cada mes (sí o no)
+}
+entity "Cierre de caja" as C {
+  * Tipo (diario o mensual)
+  * Periodo (día o mes)
+  --
+  Fondo fijo
+  Total de ingresos
+  Total de egresos
+  Saldo esperado
+  Dinero contado
+  Diferencia
+  Comentario
+}
+entity "Recordatorio" as R {
+  * Número de recordatorio
+  --
+  Tipo (préstamo recibido, otorgado o pago pendiente)
+  Descripción
+  Monto
+  Fecha de vencimiento
+  Persona de contacto
+  Estado (pendiente o pagado)
+}
+entity "Pago del plan" as P {
+  * Número de operación
+  --
+  Medio de pago
+  Monto
+  Estado (pendiente, aprobado o rechazado)
+  Fecha
+}
+entity "Registro de actividad" as L {
+  * Número de registro
+  --
+  Acción
+  Descripción
+  Fecha
+}
+U ||--o{ M : registra
+U ||--o{ C : realiza
+U ||--o{ R : anota
+U ||--o{ P : paga
+U ||--o{ L : genera
+M |o--o{ L : se menciona en
+@enduml

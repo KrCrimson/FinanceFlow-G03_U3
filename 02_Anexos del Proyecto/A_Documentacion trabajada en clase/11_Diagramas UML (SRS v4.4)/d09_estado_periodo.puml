@@ -1,0 +1,21 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam stateBackgroundColor #EAF1FB
+skinparam stateBorderColor #1F3864
+skinparam stateStartColor #1F3864
+skinparam stateEndColor #1F3864
+[*] --> Abierto
+Abierto --> CerradoManual : cerrar mes\n[contraseña correcta]
+CerradoManual --> Abierto : reabrir periodo\n[contraseña correcta]
+Abierto --> CerradoPorAntigüedad : transcurren 2 meses
+CerradoManual --> CerradoPorAntigüedad : transcurren 2 meses
+CerradoPorAntigüedad --> [*]
+state Abierto : Se pueden registrar, corregir\ny desactivar movimientos.
+state CerradoManual : No se pueden registrar, corregir\nni desactivar movimientos.
+state CerradoPorAntigüedad : Archivado de forma definitiva;\nno se puede reabrir.
+@enduml

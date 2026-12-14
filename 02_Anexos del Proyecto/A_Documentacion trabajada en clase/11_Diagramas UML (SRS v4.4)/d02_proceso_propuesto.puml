@@ -1,0 +1,46 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam activityBackgroundColor #EAF1FB
+skinparam activityBorderColor #1F3864
+skinparam activityDiamondBackgroundColor #FFF4D6
+skinparam activityDiamondBorderColor #7F6000
+skinparam swimlaneBorderColor #7F7F7F
+
+|Usuario|
+start
+:Inicia sesión;
+|FinanceFlow|
+:Muestra el panel con balance,\nalertas y avisos de cierre;
+|Usuario|
+if (¿Tiene el comprobante en foto?) then (sí)
+  :Elige la imagen del comprobante;
+  |FinanceFlow|
+  :Lee el comprobante y propone\ntipo, nombre, monto y categoría;
+  |Usuario|
+  :Revisa y corrige los datos;
+else (no)
+  :Escribe los datos del movimiento;
+endif
+:Guarda el movimiento;
+|FinanceFlow|
+if (¿La fecha es válida y el periodo está abierto?) then (sí)
+  :Registra el movimiento activo;
+  :Actualiza balance, reportes y alertas;
+else (no)
+  :Informa el motivo y no registra;
+  |Usuario|
+  :Corrige la fecha o reabre el periodo;
+  stop
+endif
+|Usuario|
+:Consulta reportes y gráficos;
+:Planifica sus compras;
+|FinanceFlow|
+:Avisa de gastos inusuales\ny de recordatorios por vencer;
+|Usuario|
+stop
+@enduml

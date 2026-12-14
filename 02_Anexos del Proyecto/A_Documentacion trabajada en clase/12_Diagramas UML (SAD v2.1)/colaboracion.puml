@@ -1,0 +1,45 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam ArrowColor #1F3864
+skinparam packageBorderColor #1F3864
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam componentBackgroundColor #EAF1FB
+skinparam componentBorderColor #1F3864
+skinparam objectBackgroundColor #EAF1FB
+skinparam objectBorderColor #1F3864
+skinparam nodeBorderColor #1F3864
+skinparam databaseBackgroundColor #EAF7EF
+skinparam classAttributeIconSize 0
+hide circle
+
+object "Usuario" as U
+object ":MovimientoFormPage" as P
+object ":useImageToMovimiento" as H
+object ":auth (middleware)" as A
+object ":movimientos.controller" as C
+object ":ocr.service" as O
+object ":movimientos.service" as S
+object ":cierres.service" as CI
+object "Google Gemini" as G
+object "usuarios" as BU <<colección>>
+object "movimientos" as BM <<colección>>
+
+U --> P : 1: elige la imagen\n12: revisa y guarda
+P --> H : 2: processImage(file)
+H --> A : 3: POST /api/movimientos/ocr
+A --> C : 4: analizarComprobante()
+C --> BU : 5: verifica consentimiento\n(403 si falta)\n6: reserva cupo
+C --> O : 7: analizarComprobante()
+O --> G : 8: generateContent\n(30 s, modelo alterno)
+H --> P : 9: datos propuestos
+U --> H : 10: aceptarConsentimiento()\n(solo la primera vez)
+H --> C : 11: POST /ocr/consentimiento
+P --> S : 13: POST /api/movimientos
+S --> CI : 14: esPeriodoCerrado()
+S --> BM : 15: save()
+
+@enduml

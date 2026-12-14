@@ -1,0 +1,22 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam stateBackgroundColor #EAF1FB
+skinparam stateBorderColor #1F3864
+skinparam stateStartColor #1F3864
+skinparam stateEndColor #1F3864
+[*] --> Pendiente : guardar recordatorio
+state Pendiente {
+  [*] --> Vigente
+  Vigente --> PorVencer : faltan 3 días o menos
+  PorVencer --> Vencido : pasa la fecha de vencimiento
+}
+Pendiente --> Pagado : marcar como pagado
+Pagado --> Pendiente : reabrir
+Pendiente --> [*] : eliminar
+Pagado --> [*] : eliminar
+@enduml

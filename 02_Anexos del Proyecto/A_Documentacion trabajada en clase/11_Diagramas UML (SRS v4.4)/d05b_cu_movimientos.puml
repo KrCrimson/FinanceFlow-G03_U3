@@ -1,0 +1,33 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam usecaseBackgroundColor #EAF1FB
+skinparam usecaseBorderColor #1F3864
+skinparam rectangleBackgroundColor #FBFCFE
+skinparam rectangleBorderColor #7F7F7F
+skinparam actorBackgroundColor #FFFFFF
+skinparam actorBorderColor #1F3864
+left to right direction
+actor "Usuario Autenticado" as AUT
+actor "Servicio de lectura\nde comprobantes" as LEC
+rectangle "FinanceFlow" {
+  usecase "CU-06\nRegistrar movimiento\nmanual" as C6
+  usecase "CU-07\nCargar comprobante\npor imagen" as C7
+  usecase "CU-08\nDesactivar movimiento" as C8
+  usecase "CU-17\nMarcar y quitar\ningreso constante" as C17
+  usecase "Verificar que el periodo\nesté abierto" as VER
+}
+AUT --> C6
+AUT --> C8
+AUT --> C17
+C7 --> LEC
+C7 ..> C6 : <<extend>>
+C17 ..> C6 : <<extend>>
+C6 ..> VER : <<include>>
+C8 ..> VER : <<include>>
+C17 ..> VER : <<include>>
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam packageBackgroundColor #FBFCFE
+skinparam packageBorderColor #7F7F7F
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+hide empty members
+class "Movimiento" as X <<entidad>> {
+  + Tipo : Texto  (ingreso o egreso)
+  + Nombre : Texto
+  + Monto : Número  (mayor que cero)
+  + Categoría : Texto
+  + Fecha : Fecha  (no futura)
+  + Estado : Texto  (activo, inactivo o planificado)
+  + Se repite cada mes : Sí o no  (inicial: no)
+  .. Operaciones ..
+  + Registrar
+  + Listar
+  + Corregir
+  + Desactivar
+  + Registrar con fecha anterior
+  + Leer desde un comprobante
+}
+@enduml

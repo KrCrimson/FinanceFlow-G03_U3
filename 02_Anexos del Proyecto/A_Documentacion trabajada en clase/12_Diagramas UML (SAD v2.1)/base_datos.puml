@@ -1,0 +1,75 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam ArrowColor #1F3864
+skinparam packageBorderColor #1F3864
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam componentBackgroundColor #EAF1FB
+skinparam componentBorderColor #1F3864
+skinparam objectBackgroundColor #EAF1FB
+skinparam objectBorderColor #1F3864
+skinparam nodeBorderColor #1F3864
+skinparam databaseBackgroundColor #EAF7EF
+skinparam classAttributeIconSize 0
+hide circle
+
+entity "usuarios" as U {
+  * _id
+  --
+  email <<único>>
+  passwordHash
+  rol, planTipo, esPremium
+  conteoOcrMes
+  consentimiento { politicaVersion,
+    aceptadoEn, ocrAceptadoEn }
+  mfa* (secreto cifrado, códigos)
+}
+entity "movimientos" as M {
+  * _id
+  --
+  userId <<FK>>
+  tipo, nombre, monto
+  categoria, fecha
+  estado : activo | inactivo | planificado
+  esRecurrente
+}
+entity "cierres" as C {
+  * _id
+  --
+  userId <<FK>>
+  tipo, periodo <<único por usuario>>
+  saldoEsperado, saldoFisico
+  diferencia
+}
+entity "recordatorios" as R {
+  * _id
+  --
+  userId <<FK>>
+  tipo, monto, contacto
+  fechaVencimiento, estado
+}
+entity "pagos" as P {
+  * _id
+  --
+  usuario <<FK>>
+  metodo, monto
+  nroOperacion, estado
+}
+entity "logs" as L {
+  * _id
+  --
+  usuarioId <<FK>>
+  movimientoId <<opcional>>
+  accion, descripcion, fecha
+}
+U ||--o{ M
+U ||--o{ C
+U ||--o{ R
+U ||--o{ P
+U ||--o{ L
+M |o--o{ L
+
+@enduml

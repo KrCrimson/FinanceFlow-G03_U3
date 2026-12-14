@@ -1,0 +1,15 @@
+# Secretos y entorno
+.env
+.env.*
+!.env.example
+# Dependencias y resultados de compilación
+node_modules/
+build/
+dist/
+coverage/
+.expo/
+# Registros y comprimidos (el detector de secretos también los bloquea)
+*.log
+*.zip
+*.rar
+*.7z

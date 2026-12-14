@@ -1,0 +1,25 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam stateBackgroundColor #EAF1FB
+skinparam stateBorderColor #1F3864
+skinparam stateStartColor #1F3864
+skinparam stateEndColor #1F3864
+[*] --> Desactivada
+Desactivada --> EnConfiguración : activar\n[genera secreto pendiente]
+EnConfiguración --> Desactivada : cancelar
+EnConfiguración --> EnConfiguración : código incorrecto
+EnConfiguración --> Activada : código de la app correcto\n[entrega 8 códigos de recuperación]
+Activada --> Desactivada : desactivar\n[no es administrador, contraseña y código correctos]
+state Activada {
+  [*] --> Disponible
+  Disponible --> Bloqueada : 5 códigos incorrectos seguidos
+  Bloqueada --> Disponible : transcurren 15 minutos
+}
+state EnConfiguración : Secreto pendiente: todavía no\nse exige en el inicio de sesión.
+state Activada : Se exige un código en cada inicio de sesión;\nlos códigos de recuperación se usan una vez.
+@enduml

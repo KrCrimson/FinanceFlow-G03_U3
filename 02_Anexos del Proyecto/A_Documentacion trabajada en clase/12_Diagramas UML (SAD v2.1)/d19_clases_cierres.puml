@@ -1,0 +1,111 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam packageBackgroundColor #FBFCFE
+skinparam packageBorderColor #7F7F7F
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+hide empty members
+skinparam classFontSize 11
+class "cierres.controller" as backend_controllers_cierres_controller_js <<controlador>> {
+  + crearCierre()
+  + obtenerResumen()
+  + listarCierres()
+  + obtenerPendientes()
+  + reabrirCierre()
+}
+class "cierre.model" as backend_database_cierre_model_js <<entidad>> {
+  + userId : Referencia(Usuario)  [obligatorio]
+  + tipo : {diario | mensual}  [obligatorio]
+  + periodo : Texto  [obligatorio]
+  + fondoFijo : Número = 1000  [obligatorio]
+  + ingresosTotales : Número  [obligatorio]
+  + egresosTotales : Número  [obligatorio]
+  + saldoEsperado : Número  [obligatorio]
+  + saldoFisico : Número  [obligatorio]
+  + diferencia : Número  [obligatorio]
+  + comentarios : Texto
+  + creadoEn : Fecha = ahora
+}
+class "movimiento.model" as backend_database_movimiento_model_js <<entidad>> {
+  + tipo : {ingreso | egreso}  [obligatorio]
+  + nombre : Texto  [obligatorio]
+  + monto : Número  [obligatorio]
+  + categoria : Texto  [obligatorio]
+  + userId : Referencia(Usuario)  [obligatorio]
+  + fecha : Fecha  [obligatorio]
+  + estado : {activo | inactivo | planificado} = activo
+  + esRecurrente : Booleano = falso
+  + creadoEn : Fecha = ahora
+  + actualizadoEn : Fecha = ahora
+}
+class "usuario.model" as backend_database_usuario_model_js <<entidad>> {
+  + nombre : Texto  [obligatorio]
+  + email : Texto  [único, obligatorio]
+  + passwordHash : Texto  [obligatorio]
+  + creadoEn : Fecha = ahora
+  + actualizadoEn : Fecha = ahora
+  + estado : {activo | inactivo} = activo
+  + rol : {user | admin} = user
+  + fondoFijo : Número = 1000
+  + resetPasswordToken : Texto
+  + resetPasswordExpires : Fecha
+  + esPremium : Booleano = falso
+  + planTipo : {free | pro} = free
+  + conteoOcrMes : Número = 0
+  + ultimoReinicioOcr : Fecha = ahora
+  + lastPaymentId : Texto
+  + consentimiento.politicaVersion : Texto
+  + consentimiento.aceptadoEn : Fecha
+  + consentimiento.ocrAceptadoEn : Fecha
+  + mfaActivo : Booleano = falso
+  + mfaSecreto : Texto
+  + mfaSecretoPendiente : Texto
+  + mfaUltimoPaso : Número = 0
+  + mfaCodigosRecuperacion : Lista de Texto = [ ]
+  + mfaActivadoEn : Fecha
+  + mfaIntentosFallidos : Número = 0
+  + mfaBloqueadoHasta : Fecha
+}
+class "auth" as backend_middlewares_auth_js <<middleware>> {
+  + auth()
+}
+class "cierres" as backend_routes_cierres_js <<router>> {
+  + POST /api/cierres
+  + GET /api/cierres/resumen
+  + GET /api/cierres
+  + GET /api/cierres/pendientes
+  + POST /api/cierres/reabrir
+}
+class "cierres.service" as backend_services_cierres_service_js <<servicio>> {
+  + obtenerResumenPeriodo()
+  + crearCierre()
+  + esPeriodoCerrado()
+  + listarCierres()
+  + obtenerCierresPendientes()
+  + reabrirCierre()
+}
+class "movimientos.service" as backend_services_movimientos_service_js <<servicio>> {
+  + crearMovimiento()
+  + listarMovimientos()
+  + editarMovimiento()
+  + inhabilitarMovimiento()
+  + crearMovimientoHistorico()
+}
+backend_controllers_cierres_controller_js ..> backend_services_cierres_service_js
+backend_middlewares_auth_js ..> backend_database_usuario_model_js
+backend_routes_cierres_js ..> backend_controllers_cierres_controller_js
+backend_routes_cierres_js ..> backend_middlewares_auth_js
+backend_services_cierres_service_js ..> backend_database_cierre_model_js
+backend_services_cierres_service_js ..> backend_database_movimiento_model_js
+backend_services_cierres_service_js ..> backend_database_usuario_model_js
+backend_services_movimientos_service_js ..> backend_database_movimiento_model_js
+backend_services_movimientos_service_js ..> backend_database_usuario_model_js
+backend_services_movimientos_service_js ..> backend_services_cierres_service_js
+@enduml

@@ -1,0 +1,46 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Autenticado" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Registra un ingreso: …, constante sí
+note right of S : según CU-06
+activate S
+S -> S : Pide guardar el movimiento: se repite cada mes: sí
+deactivate S
+U -> S : Abre el panel
+activate S
+S -> S : Busca los ingresos constantes activos
+alt hay ingresos constantes
+  S --> U : Muestra el panel: «Ingresos Constantes», nombre y monto
+else no hay
+  S --> U : Muestra: «No hay ingresos constantes»
+end
+deactivate S
+opt el ingreso deja de repetirse
+  U -> S : Quita la marca de ingreso constante: ingreso
+  activate S
+  S --> U : Muestra: «Cancelando…»
+  S -> S : Comprueba: periodo abierto
+  alt periodo cerrado u otra falla
+    S --> U : Avisa: «Error al cancelar constancia: [motivo]»
+  else permitido
+    S -> S : Quita la marca: se repite cada mes: no
+    S --> U : Confirma: «Constancia de ingreso cancelada con éxito»
+    S --> U : Actualiza el panel: el ingreso sigue en el historial
+  end
+  deactivate S
+end
+opt cambia el tipo a egreso antes de guardar
+  S --> U : Oculta la casilla y guarda sin la marca
+end
+@enduml

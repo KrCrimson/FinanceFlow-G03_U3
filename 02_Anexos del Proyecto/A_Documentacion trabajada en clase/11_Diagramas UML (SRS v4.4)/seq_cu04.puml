@@ -1,0 +1,41 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Invitado" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Abre el enlace de recuperación: código
+activate S
+S -> S : Comprueba el enlace: vigente y sin usar
+alt enlace inválido, vencido o usado
+  S --> U : Muestra que el enlace no es válido y ofrece pedir un enlace nuevo
+else enlace vigente
+  S --> U : Muestra el formulario: nueva contraseña, confirmar contraseña
+  U -> S : Guarda la contraseña nueva: nueva, confirmación
+  S -> S : Comprueba: completos, ≥ 6 caracteres, coinciden
+  alt datos no válidos
+    S --> U : Avisa: «Por favor completa todos los campos» / «La contraseña debe tener al menos 6 caracteres» / «Las contraseñas no coinciden»
+  else datos válidos
+    S -> S : Comprueba el enlace
+    S -> S : Guarda la contraseña protegida
+    S -> S : Anula el enlace
+    S --> U : Confirma: «Contraseña actualizada exitosamente»
+    S --> U : Muestra el inicio de sesión: «Contraseña actualizada. Puedes iniciar sesión…»
+  end
+end
+deactivate S
+opt el enlace venció mientras escribía
+  S --> U : Avisa: «Token inválido o expirado»
+end
+opt falla la conexión
+  S --> U : Muestra el error; la contraseña no cambia
+end
+@enduml

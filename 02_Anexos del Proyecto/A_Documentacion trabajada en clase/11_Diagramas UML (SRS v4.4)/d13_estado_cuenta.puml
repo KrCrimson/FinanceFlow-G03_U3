@@ -1,0 +1,17 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam stateBackgroundColor #EAF1FB
+skinparam stateBorderColor #1F3864
+skinparam stateStartColor #1F3864
+skinparam stateEndColor #1F3864
+[*] --> Activo : registrar cuenta
+Activo --> Activo : modificar perfil
+Activo --> Eliminado : eliminar cuenta
+Eliminado --> [*]
+state Eliminado : No puede iniciar sesión;\nsus registros se conservan;\nsu correo sigue ocupado.
+@enduml

@@ -1,0 +1,86 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam packageBackgroundColor #FBFCFE
+skinparam packageBorderColor #7F7F7F
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+hide empty members
+skinparam classFontSize 11
+class "MfaSection" as frontend_src_components_MfaSection_jsx <<componente>> {
+}
+class "PaywallModal" as frontend_src_components_PaywallModal_jsx <<componente>> {
+}
+class "useAuth" as frontend_src_hooks_useAuth_js <<hook>> {
+  + useAuth()
+}
+class "ForgotPasswordPage" as frontend_src_pages_ForgotPasswordPage_jsx <<pantalla>> {
+}
+class "LoginPage" as frontend_src_pages_LoginPage_jsx <<pantalla>> {
+}
+class "ProfilePage" as frontend_src_pages_ProfilePage_jsx <<pantalla>> {
+}
+class "RegisterPage" as frontend_src_pages_RegisterPage_jsx <<pantalla>> {
+}
+class "ResetPasswordPage" as frontend_src_pages_ResetPasswordPage_jsx <<pantalla>> {
+}
+class "auth-adapter" as frontend_src_services_auth_adapter_js <<adaptador>> {
+  + login()
+  + register()
+  + loginMfa()
+  + logout()
+  + getToken()
+  + isTokenValid()
+  + onAuthChange()
+  + validateTokenWithServer()
+  + refreshToken()
+  + changePassword()
+  + getCurrentUser()
+  + getAdapterStats()
+}
+class "pagosService" as frontend_src_services_pagosService_js <<servicio>> {
+  + solicitarPlanPro()
+  + checkoutDirectoPro()
+  + crearCargoCulqi()
+  + getEstadoPlan()
+  + toggleDevPlan()
+}
+class "usuarios-adapter" as frontend_src_services_usuarios_adapter_js <<adaptador>> {
+  + getProfile()
+  + updateProfile()
+  + changePassword()
+  + getUserSettings()
+  + updateUserSettings()
+  + getUserActivity()
+  + deleteAccount()
+  + updateToken()
+  + getAdapterStats()
+}
+class "currency" as frontend_src_utils_currency_js <<utilidad>> {
+  + CURRENCIES()
+  + getCurrencySymbol()
+  + setCurrencySymbol()
+}
+class "logger" as frontend_src_utils_logger_js <<utilidad>> {
+}
+frontend_src_components_MfaSection_jsx ..> frontend_src_services_auth_adapter_js
+frontend_src_components_PaywallModal_jsx ..> frontend_src_services_pagosService_js
+frontend_src_hooks_useAuth_js ..> frontend_src_services_auth_adapter_js
+frontend_src_pages_ForgotPasswordPage_jsx ..> frontend_src_utils_logger_js
+frontend_src_pages_LoginPage_jsx ..> frontend_src_hooks_useAuth_js
+frontend_src_pages_LoginPage_jsx ..> frontend_src_services_auth_adapter_js
+frontend_src_pages_ProfilePage_jsx ..> frontend_src_components_MfaSection_jsx
+frontend_src_pages_ProfilePage_jsx ..> frontend_src_components_PaywallModal_jsx
+frontend_src_pages_ProfilePage_jsx ..> frontend_src_services_auth_adapter_js
+frontend_src_pages_ProfilePage_jsx ..> frontend_src_services_pagosService_js
+frontend_src_pages_ProfilePage_jsx ..> frontend_src_services_usuarios_adapter_js
+frontend_src_pages_ProfilePage_jsx ..> frontend_src_utils_currency_js
+frontend_src_pages_RegisterPage_jsx ..> frontend_src_services_auth_adapter_js
+frontend_src_pages_ResetPasswordPage_jsx ..> frontend_src_utils_logger_js
+@enduml

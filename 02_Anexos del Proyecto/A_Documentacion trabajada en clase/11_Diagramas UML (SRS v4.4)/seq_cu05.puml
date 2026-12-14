@@ -1,0 +1,51 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Autenticado" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Abre el panel
+activate S
+S -> S : Reúne los datos: movimientos, cierres, pendientes, perfil
+alt falla de conexión o sesión vencida
+  S --> U : Avisa: «Error: [motivo]»
+else datos obtenidos
+  S -> S : Calcula los totales: periodo mes actual
+  S --> U : Muestra las tarjetas de totales: ingresos, egresos, balance, movimientos
+  opt mes cerrado
+    S --> U : Muestra el aviso de periodo cerrado
+  end
+  opt mes anterior sin cierre
+    S --> U : Muestra el aviso de cierre mensual
+  end
+  opt ayer sin arqueo
+    S --> U : Muestra el aviso de arqueo diario
+  end
+  S -> S : Revisa si hay alertas de gasto
+  S --> U : Muestra las alertas / «¡Todo bajo control!»
+  S --> U : Muestra la tabla de movimientos: 10 primeros + ingresos constantes
+end
+deactivate S
+loop mientras consulta
+  U -> S : Elige el periodo: mes o Histórico General
+  S --> U : Recalcula las tarjetas y la tabla
+end
+opt hay alertas de gasto
+  S --> U : Muestra una tarjeta por alerta, roja o amarilla
+end
+opt es la primera visita
+  S --> U : Abre la guía de 4 pasos
+  U -> S : Recorre la guía y la cierra
+end
+opt el periodo es muy antiguo
+  S --> U : Lo muestra como «Cerrado» y no ofrece reabrirlo
+end
+@enduml

@@ -1,0 +1,56 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Autenticado" as U
+participant "FinanceFlow\n(sistema)" as S
+participant "Servicio de lectura\nde comprobantes" as X
+U -> S : Elige la imagen del comprobante: archivo
+activate S
+S --> U : Muestra que está trabajando: «Analizando imagen con OCR…»
+S -> S : Comprueba si hay consentimiento
+opt primera lectura sin consentimiento
+  S --> U : Avisa que la imagen se enviará a Google: «Acepto y continuar» / «Cancelar»
+  U -> S : Acepta enviar la imagen
+  S -> S : Guarda el consentimiento de lectura: fecha
+end
+S -> S : Comprueba el cupo del mes: Plan Free < 5 lecturas al mes
+alt cupo agotado
+  S --> U : Avisa: «Has alcanzado el límite mensual de 5 escaneos. Actualiza a Pro…»
+else cupo disponible
+  S -> S : Aparta una lectura del cupo
+  S -> X : Pide leer el comprobante: imagen
+  activate X
+  alt lectura fallida o tiempo agotado (30 s)
+    X --> S : error
+    S -> S : Devuelve la lectura al cupo del mes
+    S --> U : Avisa: «No se pudo procesar la imagen. Verifica que sea una captura o boleta clara.»
+  else lectura correcta
+    X --> S : tipo, nombre, monto, categoría
+    deactivate X
+    S --> U : Completa el formulario: tipo, nombre, monto, categoría
+    alt monto no detectado
+      S --> U : Avisa: «Monto no detectado, ingrésalo manualmente»
+    else monto detectado
+      S --> U : Confirma: «¡OCR exitoso! Detectado: [nombre] - S/[monto]»
+    end
+  end
+end
+deactivate S
+U -> S : Revisa y guarda
+note right of S : continúa en CU-06
+opt el archivo no se puede leer como imagen
+  S --> U : Avisa: «No se pudo procesar la imagen»
+end
+opt la sesión venció
+  S --> U : Pide iniciar sesión otra vez
+end
+@enduml

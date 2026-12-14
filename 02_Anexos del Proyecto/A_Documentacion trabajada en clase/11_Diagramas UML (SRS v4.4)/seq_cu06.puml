@@ -1,0 +1,49 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Autenticado" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Elige «Nuevo Movimiento»
+activate S
+S -> S : Ordena las categorías por las más usadas
+S --> U : Muestra el formulario: tipo, monto, fecha, nombre, categoría, descripción
+deactivate S
+U -> S : Pide guardar el movimiento: tipo, nombre, monto, categoría, fecha, si es constante, descripción
+activate S
+S -> S : Comprueba: fecha no futura y periodo abierto
+alt fecha futura o periodo cerrado
+  S --> U : Avisa: «No se pueden registrar movimientos en fechas futuras / en un periodo cerrado»
+else fecha válida
+  S -> S : Comprueba: nombre, monto > 0, categoría
+  alt datos incompletos
+    S --> U : Avisa: «Por favor complete todos los campos requeridos correctamente»
+  else datos completos
+    S -> S : Guarda el movimiento: estado activo
+    alt falla al guardar
+      S --> U : Avisa: «Error al registrar el movimiento»
+    else guardado
+      S --> U : Confirma: «¡Movimiento registrado exitosamente!»
+      S --> U : Vuelve al panel (tras 1.5 s)
+    end
+  end
+end
+deactivate S
+opt elige la categoría «Otros»
+  U -> S : Escribe su propia categoría
+end
+opt elige «Limpiar»
+  S --> U : Vacía el formulario y pone la fecha de hoy
+end
+opt elige «Cancelar» o «Volver»
+  S --> U : Vuelve al panel sin guardar
+end
+@enduml

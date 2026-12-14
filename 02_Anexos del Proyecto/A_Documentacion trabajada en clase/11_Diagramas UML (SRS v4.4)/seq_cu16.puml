@@ -1,0 +1,45 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Autenticado" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Elige un mes cerrado: mes
+activate S
+S --> U : Muestra el aviso de periodo cerrado y ofrece reabrir
+deactivate S
+U -> S : Elige «Reabrir Periodo»
+S --> U : Muestra la ventana: «Reapertura de Periodo», advertencia
+U -> S : Confirma la reapertura: contraseña
+activate S
+alt contraseña vacía
+  S --> U : Avisa: «La contraseña es requerida»
+else contraseña incorrecta
+  S --> U : Avisa: «Contraseña incorrecta»
+else cierre inexistente
+  S --> U : Avisa: «No se encontró ningún cierre para el periodo»
+else válida
+  S -> S : Elimina el cierre: mes
+  S --> U : Confirma: «El periodo ha sido reabierto con éxito»
+  S --> U : Muestra el panel actualizado: movimientos habilitados
+end
+deactivate S
+opt cancelar
+  U -> S : Cancela
+  S --> U : Cierra la ventana (el mes sigue cerrado)
+end
+opt el mes se cerró por antigüedad
+  S --> U : Indica que está archivado; no ofrece reabrir
+end
+opt falla la conexión
+  S --> U : Muestra el error y deja la ventana abierta
+end
+@enduml

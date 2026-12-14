@@ -1,0 +1,32 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "ForgotPasswordPage" as P
+participant "Router /api/usuarios" as R
+participant "usuarios.controller" as C
+participant "usuarios.service" as S
+database "usuarios" as M
+participant "Servicio de correo" as X
+U -> P : escribe su correo
+P -> R : POST /forgot-password
+R -> R : forgotPasswordLimiter y validate
+R -> C : forgotPassword
+C -> S : forgotPassword(email)
+S -> M : Usuario.findOne(email)
+alt no existe
+C --> P : 400 "No existe un usuario con ese email"
+else existe
+S -> M : save(resetPasswordToken, resetPasswordExpires)
+S -> X : envía el enlace
+C --> P : 200 enlace enviado
+end
+@enduml

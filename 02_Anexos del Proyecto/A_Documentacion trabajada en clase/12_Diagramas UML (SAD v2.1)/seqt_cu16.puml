@@ -1,0 +1,37 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "DashboardPage /\nReabrirModal" as P
+participant "cierresService" as W
+participant "Router /api/cierres" as R
+participant "cierres.controller" as C
+participant "cierres.service" as S
+database "usuarios y cierres" as M
+U -> P : elige «Reabrir Periodo» y escribe su contraseña
+P -> W : reabrirCierre(tipo, periodo, contraseña)
+W -> R : POST /reabrir (auth)
+R -> C : reabrirCierre
+C -> S : reabrirCierre
+S -> M : Usuario.findById
+S -> S : bcrypt.compare
+alt contraseña incorrecta
+C --> W : 401 { error }
+else correcta
+S -> M : Cierre.findOneAndDelete
+alt no había cierre
+C --> W : 400 { error }
+else
+C --> W : 200
+W --> P : periodo reabierto
+end
+end
+@enduml

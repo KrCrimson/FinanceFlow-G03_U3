@@ -1,0 +1,40 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam packageBorderColor #1F3864
+skinparam packageBackgroundColor #EAF1FB
+skinparam rectangleBackgroundColor #FFFFFF
+package "Acceso" {
+  rectangle "LoginPage, RegisterPage\nForgotPasswordPage\nResetPasswordPage\nauth-adapter, authService\n--\n/api/usuarios\nusuarios.controller / service\n--\nUsuario" as a
+}
+package "Dashboard" {
+  rectangle "DashboardPage\nAlertasComponent\nPlanificadorCompras\nCajaChicaModal, ReabrirModal\n--\n/api/movimientos, /api/cierres\nmovimientos y cierres\n--\nMovimiento, Cierre" as b
+}
+package "Nuevo Movimiento" {
+  rectangle "MovimientoFormPage\nuseImageToMovimiento\n--\n/api/movimientos\nmovimientos.controller / service\nocr.service\n--\nMovimiento" as c
+}
+package "Recordatorios" {
+  rectangle "RecordatoriosPage\nrecordatoriosService\n--\n/api/recordatorios\nrecordatorios (router)\n--\nRecordatorio" as d
+}
+package "Reportes" {
+  rectangle "ReportesPage\nexportUtils\n--\n/api/movimientos\nmovimientos.controller / service\n--\nMovimiento" as e
+}
+package "Perfil" {
+  rectangle "ProfilePage\nMfaSection, PaywallModal\nuserService, pagosService\n--\n/api/usuarios, /api/pagos\nusuarios y pagos\n--\nUsuario, Pago" as f
+}
+package "Cerrar Sesión" {
+  rectangle "Navbar\nauth-adapter\n--\nsin llamada a la API" as g
+}
+package "Administración" {
+  rectangle "AdminDashboardPage\nadminService\n--\n/api/admin, /api/logs\nadmin.router, logs\n--\nUsuario, Pago, Log" as h
+}
+a -[hidden]left- b
+b -[hidden]left- c
+c -[hidden]left- d
+e -[hidden]left- f
+f -[hidden]left- g
+g -[hidden]left- h
+a -[hidden]down- e
+@enduml

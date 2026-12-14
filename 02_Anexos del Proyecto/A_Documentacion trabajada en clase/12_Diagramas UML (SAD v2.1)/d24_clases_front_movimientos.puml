@@ -1,0 +1,61 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam packageBackgroundColor #FBFCFE
+skinparam packageBorderColor #7F7F7F
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+hide empty members
+skinparam classFontSize 11
+class "PlanificadorCompras" as frontend_src_components_PlanificadorCompras_jsx <<componente>> {
+}
+class "useAnalisisGastos" as frontend_src_hooks_useAnalisisGastos_js <<hook>> {
+  + useAnalisisGastos()
+}
+class "useImageToMovimiento" as frontend_src_hooks_useImageToMovimiento_js <<hook>> {
+  + useImageToMovimiento()
+}
+class "useMovimientos" as frontend_src_hooks_useMovimientos_js <<hook>> {
+  + useMovimientos()
+}
+class "MovimientoFormPage" as frontend_src_pages_MovimientoFormPage_jsx <<pantalla>> {
+}
+class "PlanificadorPage" as frontend_src_pages_PlanificadorPage_jsx <<pantalla>> {
+}
+class "cierresService" as frontend_src_services_cierresService_js <<servicio>> {
+  + crearCierre()
+  + getResumenPeriodo()
+  + getCierres()
+  + getCierresPendientes()
+  + reabrirCierre()
+}
+class "movimientos-adapter" as frontend_src_services_movimientos_adapter_js <<adaptador>> {
+  + getMovimientos()
+  + createMovimiento()
+  + updateMovimiento()
+  + inhabilitarMovimiento()
+  + getMovimientoById()
+  + getIngresos()
+  + getEgresos()
+  + getResumen()
+  + enableSDK()
+  + disableSDK()
+  + updateToken()
+  + getAdapterStats()
+}
+frontend_src_hooks_useAnalisisGastos_js ..> frontend_src_hooks_useMovimientos_js
+frontend_src_hooks_useMovimientos_js ..> frontend_src_services_movimientos_adapter_js
+frontend_src_pages_MovimientoFormPage_jsx ..> frontend_src_hooks_useImageToMovimiento_js
+frontend_src_pages_MovimientoFormPage_jsx ..> frontend_src_services_cierresService_js
+frontend_src_pages_MovimientoFormPage_jsx ..> frontend_src_services_movimientos_adapter_js
+frontend_src_pages_PlanificadorPage_jsx ..> frontend_src_components_PlanificadorCompras_jsx
+frontend_src_pages_PlanificadorPage_jsx ..> frontend_src_hooks_useAnalisisGastos_js
+frontend_src_pages_PlanificadorPage_jsx ..> frontend_src_hooks_useMovimientos_js
+frontend_src_pages_PlanificadorPage_jsx ..> frontend_src_services_movimientos_adapter_js
+@enduml

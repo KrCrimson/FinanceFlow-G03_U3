@@ -1,0 +1,24 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam stateBackgroundColor #EAF1FB
+skinparam stateBorderColor #1F3864
+skinparam stateStartColor #1F3864
+skinparam stateEndColor #1F3864
+[*] --> Activo : registrar movimiento\n[fecha válida y periodo abierto]
+[*] --> Planificado : añadir meta de compra
+state Activo {
+  [*] --> Normal
+  Normal --> Constante : registrar como\ningreso constante
+  Constante --> Normal : cancelar constancia
+}
+Activo --> Inactivo : desactivar\n[periodo abierto]
+Planificado --> Activo : marcar como comprado\n[periodo abierto]
+Planificado --> Inactivo : cancelar meta
+note right of Inactivo : No cuenta en el balance ni en\nlos reportes, pero se conserva\nen el historial.
+note right of Planificado : No resta del balance\nhasta que se compra.
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "ProfilePage" as P
+participant "userService" as W
+participant "Router /api/usuarios" as R
+participant "usuarios.controller" as C
+participant "usuarios.service" as S
+database "usuarios" as M
+U -> P : pulsa «Eliminar» y confirma
+P -> W : deleteAccount()
+W -> R : DELETE /me (auth)
+R -> C : deleteProfile
+C -> S : eliminarUsuario
+S -> M : findByIdAndUpdate(estado)
+alt falla
+C --> W : 400 { error }
+else
+C --> W : 200
+P -> P : cierra la sesión
+end
+@enduml

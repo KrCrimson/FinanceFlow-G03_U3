@@ -1,0 +1,68 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Administrador" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Abre el portal de administración
+activate S
+S --> U : Pide la clave
+deactivate S
+U -> S : Escribe la clave: clave
+activate S
+alt clave incorrecta
+  S --> U : Avisa: «Clave de administrador incorrecta.»
+else clave correcta
+  S -> S : Comprueba que sea administrador
+  alt cuenta sin rol de administrador o sin sesión
+    S --> U : Rechaza: «Acceso denegado: Se requieren permisos de administrador»
+  else cuenta administradora
+    S -> S : Comprueba que la sesión tenga el segundo paso
+    alt sesión sin segundo factor (MFA)
+      S --> U : Rechaza: «Los administradores deben activar e iniciar sesión con la verificación en dos pasos»
+      S --> U : Muestra un aviso: «Actívala en Mi Perfil y vuelve a iniciar sesión» (CU-23)
+    else sesión con segundo factor
+      S --> U : Muestra las cifras: usuarios, Pro/Free, lecturas, ingresos, pagos pendientes
+      S --> U : Muestra la tabla de pagos y muestra la tabla de usuarios
+    end
+  end
+end
+deactivate S
+loop mientras administra
+  alt revisar pagos
+    U -> S : Aprueba el pago: pago o rechaza el pago: pago
+    S -> S : Cambia el estado del pago
+    opt pago aprobado
+      S -> S : Activa el Plan Pro: cuenta del pago
+    end
+    S --> U : Confirma: «Pago APROBADO / RECHAZADO con éxito.»
+  else cambiar plan de un usuario
+    U -> S : Activa el Plan Pro en la cuenta: usuario o cambia la cuenta a Free: usuario
+    S -> S : Cambia el plan: usuario
+    S --> U : Confirma: «Cuenta de [nombre] actualizada a PRO / FREE.»
+  else buscar
+    U -> S : Busca: texto
+    S --> U : Filtra la tabla
+  end
+end
+U -> S : Sale
+S --> U : Olvida la clave y pide la clave
+opt rechaza un pago
+  U -> S : Elige «Rechazar»
+  S --> U : Avisa: «Pago RECHAZADO con éxito»; el plan no cambia
+end
+opt el pago o el usuario no existe
+  S --> U : Avisa que no se pudo actualizar
+end
+opt falla una consulta
+  S --> U : Indica qué dato no se pudo obtener
+end
+@enduml

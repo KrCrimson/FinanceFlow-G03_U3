@@ -1,0 +1,72 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Autenticado" as U
+participant "FinanceFlow\n(sistema)" as S
+== Activar ==
+U -> S : Elige «Activar verificación en dos pasos»
+activate S
+S --> U : Muestra: «Preparando…»
+alt ya está activa
+  S --> U : Avisa: «La verificación en dos pasos ya está activa»
+else desactivada
+  S -> S : Genera la clave secreta y la guarda como pendiente: protegido
+  S --> U : Muestra la configuración: código QR, clave manual, campo de código
+  deactivate S
+  U -> S : Escanea el código QR desde la app autenticadora
+  note right of U : la app genera un código de 6 dígitos cada 30 s
+  loop hasta confirmar o cancelar
+    U -> S : Confirma y activa: código de 6 dígitos
+    activate S
+    alt el código no tiene 6 dígitos
+      S --> U : Avisa: «El código debe tener 6 dígitos»
+    else no hay secreto pendiente
+      S --> U : Avisa: «Primero solicite la configuración de la verificación en dos pasos»
+    else código incorrecto o vencido
+      S --> U : Avisa: «Código incorrecto»
+    else código correcto
+      S -> S : Activa la verificación en dos pasos y genera los códigos de recuperación: 8
+      S -> S : Reemplaza la sesión: con segundo factor
+      S --> U : Muestra los códigos de recuperación: 8, una sola vez
+      deactivate S
+      U -> S : Marca que guardó los códigos y pulsa «Listo»
+      S --> U : Oculta los códigos y muestra el estado: «Activada»
+    end
+  end
+end
+== Desactivar ==
+U -> S : Elige «Desactivar»
+S --> U : Pide la contraseña y el código
+U -> S : Desactiva: contraseña, código de la app o de recuperación
+activate S
+alt datos incompletos
+  S --> U : Avisa: «Ingresa tu contraseña y un código»
+else la cuenta es de administrador
+  S --> U : Rechaza: «El administrador no puede desactivar la verificación en dos pasos»
+else no está activa
+  S --> U : Avisa: «La verificación en dos pasos no está activa»
+else contraseña incorrecta
+  S --> U : Avisa: «Contraseña incorrecta»
+else código incorrecto o cuenta bloqueada
+  S --> U : Avisa: «Código incorrecto» / «Demasiados intentos fallidos…»
+else todo correcto
+  S -> S : Borra la clave secreta y los códigos de recuperación
+  S --> U : Muestra el estado: «Desactivada»
+end
+deactivate S
+opt no puede escanear el código
+  U -> S : Copia la clave manual en su aplicación
+end
+opt más de 10 intentos en 15 minutos
+  S --> U : Avisa que espere 15 minutos
+end
+@enduml

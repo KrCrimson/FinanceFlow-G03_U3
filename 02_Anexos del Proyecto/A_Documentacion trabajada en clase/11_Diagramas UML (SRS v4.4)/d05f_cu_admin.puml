@@ -1,0 +1,30 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam usecaseBackgroundColor #EAF1FB
+skinparam usecaseBorderColor #1F3864
+skinparam rectangleBackgroundColor #FBFCFE
+skinparam rectangleBorderColor #7F7F7F
+skinparam actorBackgroundColor #FFFFFF
+skinparam actorBorderColor #1F3864
+left to right direction
+actor "Administrador" as ADM
+rectangle "FinanceFlow" {
+  usecase "CU-22\nAdministrar la plataforma" as C22
+  usecase "Consultar métricas\nde la plataforma" as MET
+  usecase "Aprobar o rechazar\nun pago" as PAG
+  usecase "Otorgar o retirar\nel Plan Pro" as PRO
+  usecase "Verificar el rol\nde administrador" as ROL
+  usecase "Verificar la sesión con\nsegundo factor (MFA)" as MFA2
+}
+ADM --> C22
+C22 ..> ROL : <<include>>
+C22 ..> MFA2 : <<include>>
+C22 ..> MET : <<include>>
+PAG ..> C22 : <<extend>>
+PRO ..> C22 : <<extend>>
+@enduml

@@ -1,0 +1,37 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "DashboardPage" as P
+participant "movimientos-adapter\ny cierresService" as W
+participant "Routers movimientos\ny cierres" as R
+participant "Controladores" as C
+participant "Servicios" as S
+database "MongoDB" as M
+U -> P : abre el panel
+P -> W : getMovimientos()
+W -> R : GET /api/movimientos (auth)
+R -> C : listarMovimientos
+C -> S : listarMovimientos(userId)
+S -> M : Movimiento.find
+opt ingresos constantes sin registrar este mes
+S -> M : save() de la copia del mes
+end
+C --> W : 200 movimientos
+P -> W : getCierres() y getCierresPendientes()
+W -> R : GET /api/cierres y /pendientes
+R -> C : listarCierres y obtenerPendientes
+C -> S : consultar cierres
+S -> M : Cierre.find y Cierre.findOne
+C --> W : 200
+P -> P : calcula totales y alertas
+P --> P : tarjetas, avisos y tabla
+@enduml

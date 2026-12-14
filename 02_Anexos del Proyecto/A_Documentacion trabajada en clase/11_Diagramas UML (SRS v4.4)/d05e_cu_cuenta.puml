@@ -1,0 +1,32 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam usecaseBackgroundColor #EAF1FB
+skinparam usecaseBorderColor #1F3864
+skinparam rectangleBackgroundColor #FBFCFE
+skinparam rectangleBorderColor #7F7F7F
+skinparam actorBackgroundColor #FFFFFF
+skinparam actorBorderColor #1F3864
+left to right direction
+actor "Usuario Autenticado" as AUT
+actor "Pasarela de pagos" as PAS
+rectangle "FinanceFlow" {
+  usecase "CU-12\nGestionar información\nde perfil" as C12
+  usecase "CU-13\nCerrar sesión" as C13
+  usecase "CU-18\nEliminar cuenta" as C18
+  usecase "CU-19\nContratar el Plan Pro" as C19
+  usecase "CU-23\nConfigurar la verificación\nen dos pasos (MFA)" as C23
+}
+AUT --> C12
+AUT --> C13
+AUT --> C18
+AUT --> C19
+AUT --> C23
+C19 --> PAS
+C19 ..> C12 : <<extend>>\n(plan Free)
+C23 ..> C12 : <<extend>>\n(desde Mi Perfil)
+@enduml

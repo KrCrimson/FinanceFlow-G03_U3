@@ -1,0 +1,53 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 140
+skinparam ActivityBackgroundColor #EAF1FB
+skinparam ActivityBorderColor #1F3864
+skinparam ActivityDiamondBackgroundColor #FFF6E0
+skinparam ActivityDiamondBorderColor #1F3864
+skinparam ArrowColor #1F3864
+skinparam SwimlaneBorderColor #7F7F7F
+
+|Usuario|
+start
+:Elige la imagen del comprobante;
+|Sistema|
+if (¿Aceptó el envío a Google?) then (no)
+  :Muestra el aviso previo;
+  |Usuario|
+  if (¿Acepta?) then (no)
+    :Registra el movimiento a mano;
+    stop
+  else (sí)
+  endif
+  |Sistema|
+  :Guarda la fecha del consentimiento;
+else (sí)
+endif
+if (¿Plan Free sin cupo?) then (sí)
+  :Informa el límite de 5 lecturas\ny ofrece el Plan Pro;
+  stop
+else (no)
+  :Reserva una lectura;
+endif
+|Google Gemini|
+:Lee el comprobante\n(hasta 30 s; reintenta\ncon modelo alterno);
+|Sistema|
+if (¿Lectura correcta?) then (no)
+  :Devuelve la lectura al cupo\ny muestra el error;
+  stop
+else (sí)
+  :Propone tipo, nombre,\nmonto y categoría;
+endif
+|Usuario|
+:Revisa, corrige y guarda;
+|Sistema|
+if (¿Periodo abierto y datos válidos?) then (sí)
+  :Guarda el movimiento\ny actualiza el balance;
+else (no)
+  :Rechaza e informa el motivo;
+endif
+stop
+
+@enduml

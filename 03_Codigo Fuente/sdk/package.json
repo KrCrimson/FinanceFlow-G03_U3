@@ -1,0 +1,17 @@
+{
+  "name": "@financeflow/sdk",
+  "version": "2.0.0",
+  "description": "Cliente único de la API de FinanceFlow (web y móvil): fetch, sin dependencias",
+  "main": "src/client.js",
+  "scripts": {
+    "test": "jest"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "jest": "^29.7.0"
+  },
+  "files": [
+    "src/",
+    "README.md"
+  ]
+}

@@ -1,0 +1,34 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "RecordatoriosPage" as P
+participant "recordatoriosService" as W
+participant "Router /api/recordatorios" as R
+database "recordatorios" as M
+U -> P : abre «Recordatorios»
+P -> W : getRecordatorios()
+W -> R : GET / (auth)
+R -> M : Recordatorio.find(userId)
+R --> W : lista
+U -> P : crea un recordatorio
+P -> W : crearRecordatorio(datos)
+W -> R : POST /
+R -> M : save()
+R --> W : creado
+U -> P : marca como pagado
+W -> R : PUT /:id
+R -> M : findOne y save()
+U -> P : elimina y confirma
+W -> R : DELETE /:id
+R -> M : findOneAndDelete
+R --> W : eliminado
+@enduml

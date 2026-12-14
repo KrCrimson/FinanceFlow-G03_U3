@@ -1,0 +1,37 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "AdminDashboardPage" as P
+participant "adminService" as W
+participant "Router /api/admin" as R
+database "usuarios y pagos" as M
+U -> P : ingresa la clave del portal
+P -> W : getAdminMetrics, getAdminUsuarios, getAdminPagos
+W -> R : GET /metrics, /usuarios, /pagos
+R -> R : auth e isAdmin (rol y segundo factor)
+alt sin permiso
+R --> W : 401 o 403
+else administrador
+R -> M : countDocuments, aggregate y find
+R --> W : datos
+U -> P : aprueba o rechaza un pago
+P -> W : aprobarRechazarPago(id, estado)
+W -> R : POST /aprobar-pago
+R -> M : Pago.findById y save(); Usuario.save()
+R --> W : resultado
+U -> P : cambia el plan de un usuario
+P -> W : toggleUserPremium(id, estado)
+W -> R : POST /toggle-premium
+R -> M : Usuario.findById y save()
+R --> W : resultado
+end
+@enduml

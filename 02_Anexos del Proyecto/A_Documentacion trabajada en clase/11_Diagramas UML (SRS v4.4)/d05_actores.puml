@@ -1,0 +1,29 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam usecaseBackgroundColor #EAF1FB
+skinparam usecaseBorderColor #1F3864
+skinparam rectangleBackgroundColor #FBFCFE
+skinparam rectangleBorderColor #7F7F7F
+skinparam actorBackgroundColor #FFFFFF
+skinparam actorBorderColor #1F3864
+left to right direction
+actor "Usuario Invitado" as INV
+actor "Usuario Autenticado\n(Plan Free)" as AUT
+actor "Usuario Pro" as PRO
+actor "Administrador" as ADM
+actor "Servicio de correo" as COR
+actor "Pasarela de pagos" as PAS
+actor "Servicio de lectura\nde comprobantes" as LEC
+PRO --|> AUT
+ADM --|> AUT
+note right of PRO : Hereda todo lo que hace el usuario\nautenticado y además exporta reportes\ny lee comprobantes sin límite.
+note right of ADM : Es una cuenta con rol de administrador.
+note bottom of INV : Aún no tiene sesión abierta.
+COR -[hidden]- PAS
+PAS -[hidden]- LEC
+@enduml

@@ -1,0 +1,44 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Autenticado" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Abre «Perfil»
+activate S
+S --> U : Muestra el perfil: nombre, correo, moneda, miembro desde, plan
+deactivate S
+opt cambiar moneda
+  U -> S : Elige la moneda: moneda
+  S --> U : Aplica la moneda elegida y confirma: «Moneda principal cambiada a [símbolo]»
+end
+U -> S : Guarda los cambios: nombre, correo
+activate S
+alt nombre o correo vacío
+  S --> U : Avisa: «Por favor complete todos los campos»
+else completos
+  S -> S : Comprueba: correo no usado por otra cuenta
+  alt correo repetido o dato rechazado
+    S --> U : Avisa: «Error al actualizar el perfil»
+  else válido
+    S -> S : Guarda los datos
+    S --> U : Confirma: «Perfil actualizado exitosamente» (3 s)
+  end
+end
+deactivate S
+opt restablecer
+  U -> S : Restablece
+  S --> U : Muestra el perfil: valores guardados
+end
+opt no se puede cargar el perfil
+  S --> U : Muestra «Error al cargar el perfil» y «Reintentar»
+end
+@enduml

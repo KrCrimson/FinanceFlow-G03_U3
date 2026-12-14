@@ -1,0 +1,65 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam activityBackgroundColor #EAF1FB
+skinparam activityBorderColor #1F3864
+skinparam activityDiamondBackgroundColor #FFF4D6
+skinparam activityDiamondBorderColor #7F6000
+skinparam swimlaneBorderColor #7F7F7F
+
+|Usuario|
+start
+:Entra al panel;
+|FinanceFlow|
+fork
+  :Revisa si el día anterior\ntiene arqueo;
+fork again
+  :Revisa si el mes anterior\ntiene cierre;
+end fork
+if (¿Hay avisos pendientes?) then (sí)
+  :Muestra los avisos;
+else (no)
+  |Usuario|
+  stop
+endif
+|Usuario|
+if (¿Cómo concilia el día de ayer?) then (todo cuadra)
+  |FinanceFlow|
+  :Registra el arqueo sin diferencia;
+elseif (¿cuenta su dinero?) then (registrar arqueo)
+  |Usuario|
+  :Cuenta su dinero e indica el monto;
+  |FinanceFlow|
+  :Calcula el saldo esperado y la diferencia;
+  :Registra el arqueo;
+else (posponer)
+  :Oculta el aviso por ahora;
+endif
+|Usuario|
+if (¿Cierra el mes anterior?) then (sí)
+  :Indica el dinero contado y su contraseña;
+  |FinanceFlow|
+  if (¿La contraseña es correcta?) then (sí)
+    :Registra el cierre mensual;
+    :Bloquea los movimientos del mes;
+  else (no)
+    :Rechaza el cierre;
+  endif
+else (posponer)
+endif
+|Usuario|
+if (¿Necesita corregir un mes cerrado?) then (sí)
+  :Pide reabrir el periodo con su contraseña;
+  |FinanceFlow|
+  if (¿Contraseña correcta?) then (sí)
+    :Elimina el cierre y habilita el mes;
+  else (no)
+    :Mantiene el mes cerrado;
+  endif
+endif
+|Usuario|
+stop
+@enduml

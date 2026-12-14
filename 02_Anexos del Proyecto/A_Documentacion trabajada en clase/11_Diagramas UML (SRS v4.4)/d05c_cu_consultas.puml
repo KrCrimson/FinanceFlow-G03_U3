@@ -1,0 +1,39 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam usecaseBackgroundColor #EAF1FB
+skinparam usecaseBorderColor #1F3864
+skinparam rectangleBackgroundColor #FBFCFE
+skinparam rectangleBorderColor #7F7F7F
+skinparam actorBackgroundColor #FFFFFF
+skinparam actorBorderColor #1F3864
+left to right direction
+actor "Usuario Autenticado" as AUT
+actor "Usuario Pro" as PRO
+actor "Pasarela de pagos" as PAS
+rectangle "FinanceFlow" {
+  usecase "CU-05\nConsultar resumen\ny balance" as C5
+  usecase "CU-09\nVisualizar reportes\ny gráficos" as C9
+  usecase "CU-10\nFiltrar historial\nde movimientos" as C10
+  usecase "CU-11\nPlanificar compras" as C11
+  usecase "CU-21\nExportar reportes\na Excel y PDF" as C21
+  usecase "CU-19\nContratar el Plan Pro" as C19
+  usecase "Evaluar alertas\nde gasto" as ALE
+  usecase "Verificar el plan\ndel usuario" as PLN
+}
+PRO --|> AUT
+AUT --> C5
+AUT --> C9
+AUT --> C11
+PRO --> C21
+C5 ..> ALE : <<include>>
+C10 ..> C9 : <<extend>>
+C21 ..> C9 : <<extend>>
+C21 ..> PLN : <<include>>
+C19 ..> C21 : <<extend>>
+C19 --> PAS
+@enduml

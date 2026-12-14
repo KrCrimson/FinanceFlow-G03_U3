@@ -1,0 +1,23 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam stateBackgroundColor #EAF1FB
+skinparam stateBorderColor #1F3864
+skinparam stateStartColor #1F3864
+skinparam stateEndColor #1F3864
+[*] --> SinSesión
+SinSesión --> PendienteDeSegundoFactor : iniciar sesión\n[contraseña correcta y cuenta con MFA]
+SinSesión --> ConSesión : iniciar sesión\n[contraseña correcta y cuenta sin MFA]
+SinSesión --> SinSesión : credenciales incorrectas\n(máx. 5 intentos en 15 min)
+PendienteDeSegundoFactor --> ConSesión : verificar código\n[código de la app o de recuperación válido]
+PendienteDeSegundoFactor --> PendienteDeSegundoFactor : código incorrecto\n[menos de 5 fallos seguidos]
+PendienteDeSegundoFactor --> SinSesión : transcurren 5 minutos\no volver al inicio de sesión
+ConSesión --> SinSesión : cerrar sesión
+ConSesión --> SinSesión : transcurren 7 días
+state PendienteDeSegundoFactor : Solo existe un token temporal;\nno es una sesión.
+state ConSesión : Sesión de 7 días;\nlleva el segundo factor si la cuenta lo tiene.
+@enduml

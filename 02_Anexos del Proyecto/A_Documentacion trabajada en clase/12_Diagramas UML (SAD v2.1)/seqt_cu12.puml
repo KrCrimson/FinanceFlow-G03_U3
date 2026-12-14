@@ -1,0 +1,38 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "ProfilePage" as P
+participant "userService" as W
+participant "Router /api/usuarios" as R
+participant "usuarios.controller" as C
+participant "usuarios.service" as S
+database "usuarios" as M
+U -> P : abre «Perfil»
+P -> W : getProfile()
+W -> R : GET /me (auth)
+R -> C : getProfile
+C -> S : obtenerUsuarioPorId
+S -> M : Usuario.findById
+C --> W : 200 usuario
+U -> P : cambia sus datos y guarda
+P -> W : updateProfile(datos)
+W -> R : PUT /me
+R -> R : auth y validate(updateProfileSchema)
+R -> C : updateProfile
+C -> S : editarUsuario
+S -> M : Usuario.findByIdAndUpdate
+alt dato rechazado o repetido
+C --> W : 400 { error }
+else
+C --> W : 200 usuario
+end
+@enduml

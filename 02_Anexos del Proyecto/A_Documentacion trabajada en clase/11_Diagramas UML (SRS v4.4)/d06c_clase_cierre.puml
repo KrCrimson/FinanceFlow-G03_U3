@@ -1,0 +1,33 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam packageBackgroundColor #FBFCFE
+skinparam packageBorderColor #7F7F7F
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+hide empty members
+class "Cierre de caja" as X <<entidad>> {
+  + Tipo : Texto  (diario o mensual)
+  + Periodo : Texto  (un día o un mes)
+  + Fondo fijo : Número
+  + Total de ingresos : Número
+  + Total de egresos : Número
+  + Saldo esperado : Número  (fondo + ingresos - egresos)
+  + Dinero contado : Número
+  + Diferencia : Número  (contado - esperado)
+  + Comentario : Texto  (opcional)
+  .. Operaciones ..
+  + Calcular el resumen del periodo
+  + Registrar el arqueo o el cierre
+  + Comprobar si el periodo está cerrado
+  + Listar cierres
+  + Avisar cierres pendientes
+  + Reabrir el periodo
+}
+@enduml

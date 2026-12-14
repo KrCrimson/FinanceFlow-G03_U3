@@ -1,0 +1,47 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam ArrowColor #1F3864
+skinparam packageBorderColor #1F3864
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam componentBackgroundColor #EAF1FB
+skinparam componentBorderColor #1F3864
+skinparam objectBackgroundColor #EAF1FB
+skinparam objectBorderColor #1F3864
+skinparam nodeBorderColor #1F3864
+skinparam databaseBackgroundColor #EAF7EF
+skinparam classAttributeIconSize 0
+hide circle
+
+node "Equipo del usuario" {
+  artifact "Navegador\n(aplicación web)" as N
+}
+node "Teléfono Android" {
+  artifact "APK FinanceFlow" as APK
+}
+node "Vercel" {
+  artifact "Archivos estáticos React" as W
+}
+node "Render (plan gratuito)" {
+  artifact "API Node.js" as API
+}
+node "MongoDB Atlas" {
+  database "FinanceFlow" as DB
+}
+node "Expo EAS" {
+  artifact "Compilación del APK" as EAS
+}
+cloud "Terceros" {
+  artifact "Gemini · Culqi · Correo · Sentry" as T
+}
+N ..> W : HTTPS (descarga)
+N --> API : HTTPS / REST
+APK --> API : HTTPS / REST
+API --> DB : TLS
+API --> T : HTTPS
+EAS ..> APK : genera
+
+@enduml

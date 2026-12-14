@@ -1,0 +1,29 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "ReportesPage" as P
+participant "movimientos-adapter" as W
+participant "Router /api/movimientos" as R
+participant "movimientos.controller" as C
+participant "movimientos.service" as S
+database "movimientos" as M
+U -> P : abre la pestaña «Movimientos»
+P -> W : getMovimientos() al abrir la pantalla
+W -> R : GET /api/movimientos
+R -> C : listarMovimientos
+C -> S : listarMovimientos(userId)
+S -> M : Movimiento.find
+C --> W : 200 movimientos
+U -> P : elige mes y categoría
+P -> P : filtra en el navegador
+P --> P : tabla filtrada
+@enduml

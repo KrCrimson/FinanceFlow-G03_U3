@@ -1,0 +1,42 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 170
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam packageBackgroundColor #EAF1FB
+skinparam packageBorderColor #1F3864
+skinparam rectangleBackgroundColor #FFFFFF
+package "FinanceFlow (menú de la aplicación web)" {
+  package "Acceso\n(sin sesión)" as ACC {
+    rectangle "CU-01 Registrarse\nCU-02 Iniciar sesión\nCU-03 Recuperar contraseña\nCU-04 Restablecer contraseña" as a
+  }
+  package "Dashboard" as DASH {
+    rectangle "CU-05 Resumen y balance\nCU-08 Desactivar movimiento\nCU-11 Planificador de compras\nCU-14 Arqueo diario\nCU-15 Cierre mensual\nCU-16 Reabrir periodo\nCU-17 Ingreso constante" as b
+  }
+  package "Nuevo Movimiento" as NUE {
+    rectangle "CU-06 Registrar movimiento\nCU-07 Cargar comprobante" as c
+  }
+  package "Recordatorios" as REC {
+    rectangle "CU-20 Préstamos y\nrecordatorios" as d
+  }
+  package "Reportes" as REP {
+    rectangle "CU-09 Reportes y gráficos\nCU-10 Filtrar historial\nCU-21 Exportar a Excel y PDF" as e
+  }
+  package "Perfil" as PER {
+    rectangle "CU-12 Datos del perfil\nCU-18 Eliminar cuenta\nCU-19 Contratar Plan Pro\nCU-23 Verificación en dos pasos" as f
+  }
+  package "Cerrar Sesión" as SAL {
+    rectangle "CU-13 Cerrar sesión" as g
+  }
+  package "Portal de administración\n(dirección privada)" as ADM {
+    rectangle "CU-22 Administrar\nla plataforma" as h
+  }
+}
+ACC -[hidden]left- DASH
+DASH -[hidden]left- NUE
+NUE -[hidden]left- REC
+REP -[hidden]left- PER
+PER -[hidden]left- SAL
+SAL -[hidden]left- ADM
+ACC -[hidden]down- REP
+@enduml

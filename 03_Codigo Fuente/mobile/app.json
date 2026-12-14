@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "FinanceFlow",
+    "slug": "financeflow",
+    "version": "1.0.0",
+    "icon": "./assets/icon.png",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "extra": {
+      "eas": {
+        "projectId": "90276608-38e7-4bfe-bfcd-f53728920fd5"
+      }
+    },
+    "android": {
+      "package": "com.financeflow.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#064E3B"
+      }
+    },
+    "splash": {
+      "image": "./assets/logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F0FDF4"
+    }
+  }
+}

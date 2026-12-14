@@ -1,0 +1,37 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Invitado" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Pide registrarse
+activate S
+S --> U : Muestra el formulario: nombre, email, contraseña
+U -> S : Envía sus datos de registro: nombre, email, contraseña, acepta la política
+S -> S : Comprueba los datos: nombre ≥ 2, email válido, contraseña ≥ 6, política aceptada
+alt datos inválidos
+  S --> U : Avisa: «Nombre muy corto» / «Email inválido» / «Mínimo 6 caracteres» / «Debes aceptar la Política de Privacidad»
+else datos válidos
+  S -> S : Busca si ya existe una cuenta con ese correo: email
+  alt correo ya registrado
+    S --> U : Avisa: «El email ya está registrado»
+  else correo disponible
+    S -> S : Protege la contraseña
+    S -> S : Crea la cuenta: estado activo, plan Free, fondo S/ 1,000.00
+    S -> S : Guarda la aceptación de la política: versión de la política, fecha
+    S --> U : Confirma: «Registro exitoso. Ahora puedes iniciar sesión.»
+  end
+end
+deactivate S
+opt falla la conexión
+  S --> U : Muestra en rojo el error de comunicación
+end
+@enduml

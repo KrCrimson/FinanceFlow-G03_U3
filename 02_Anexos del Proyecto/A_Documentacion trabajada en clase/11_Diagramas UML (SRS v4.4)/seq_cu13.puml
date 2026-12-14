@@ -1,0 +1,28 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Autenticado" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Cierra la sesión
+activate S
+S -> S : Borra la sesión guardada en el equipo
+S -> S : Actualiza el menú según la sesión
+S --> U : Muestra el inicio de sesión (sin poder volver con «Atrás»)
+deactivate S
+opt la sesión venció sola
+  S --> U : Muestra «Iniciar sesión»
+end
+opt después presiona «Atrás»
+  U -> S : Intenta volver a la pantalla anterior
+  S --> U : Pide iniciar sesión
+end
+@enduml

@@ -1,0 +1,36 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "ResetPasswordPage" as P
+participant "Router /api/usuarios" as R
+participant "usuarios.controller" as C
+participant "usuarios.service" as S
+database "usuarios" as M
+U -> P : abre el enlace del correo
+P -> R : POST /verify-reset-token
+R -> C : verifyResetToken
+C -> S : verifyResetToken(token)
+S -> M : Usuario.findOne(token vigente)
+alt enlace inválido o vencido
+C --> P : 400
+else vigente
+C --> P : 200
+U -> P : contraseña nueva
+P -> R : POST /reset-password
+R -> C : resetPassword
+C -> S : resetPassword(token, password)
+S -> M : Usuario.findOne(token vigente)
+S -> S : bcrypt.hash
+S -> M : usuario.save() y anula el token
+C --> P : 200 contraseña actualizada
+end
+@enduml

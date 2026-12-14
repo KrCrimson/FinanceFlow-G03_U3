@@ -1,0 +1,34 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "DashboardPage" as P
+participant "movimientos-adapter" as W
+participant "Router /api/movimientos" as R
+participant "movimientos.controller" as C
+participant "movimientos.service" as S
+database "movimientos" as M
+U -> P : pulsa «Desactivar»
+P -> W : inhabilitarMovimiento(id)
+W -> R : PATCH /:id/inhabilitar
+R -> R : auth
+R -> C : inhabilitarMovimiento
+C -> S : inhabilitarMovimiento(id, userId)
+S -> M : Movimiento.findById
+S -> S : comprueba dueño y esPeriodoCerrado
+alt ajeno o periodo cerrado
+C --> W : 400 { error }
+else permitido
+S -> M : findByIdAndUpdate(estado: inactivo)
+C --> W : 200
+W --> P : actualiza totales y tabla
+end
+@enduml

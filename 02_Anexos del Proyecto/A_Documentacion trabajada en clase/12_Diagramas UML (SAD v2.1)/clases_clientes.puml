@@ -1,0 +1,57 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam ArrowColor #1F3864
+skinparam packageBorderColor #1F3864
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam componentBackgroundColor #EAF1FB
+skinparam componentBorderColor #1F3864
+skinparam objectBackgroundColor #EAF1FB
+skinparam objectBorderColor #1F3864
+skinparam nodeBorderColor #1F3864
+skinparam databaseBackgroundColor #EAF7EF
+skinparam classAttributeIconSize 0
+hide circle
+
+package "Aplicación web" {
+  class "pages" as P
+  class "hooks\nuseMovimientos, useImageToMovimiento,\nuseAnalisisGastos, useAuth" as H
+  class "*Service.js\n(fetch)" as SV
+  class "*-adapter.js\n(sdk.enabled = false)" as AD
+}
+package "App móvil" {
+  class "screens" as SC
+  class "services/api.js" as API {
+    loginUser()
+    loginMfa()
+    createMovimiento()
+    analyzeReceiptWithOCR()
+    acceptOcrConsent()
+    crearCierre()
+    fetchRecordatorios()
+  }
+}
+package "SDK (sdk/)" {
+  class "createClient()" as CL {
+    setToken()
+    auth
+    movimientos
+    cierres
+    recordatorios
+    pagos
+  }
+}
+class "API REST\n/api/*" as REST <<servidor>>
+P --> H
+P --> SV
+H --> AD
+AD --> SV : camino vigente
+SC --> API
+API --> CL
+SV ..> REST : HTTPS
+CL ..> REST : HTTPS
+
+@enduml

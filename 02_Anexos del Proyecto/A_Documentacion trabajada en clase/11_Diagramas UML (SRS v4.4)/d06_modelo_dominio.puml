@@ -1,0 +1,35 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam packageBackgroundColor #FBFCFE
+skinparam packageBorderColor #7F7F7F
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+hide empty members
+class Usuario <<entidad>>
+class Movimiento <<entidad>>
+class "Cierre de caja" as Cierre <<entidad>>
+class Recordatorio <<entidad>>
+class "Pago del plan" as Pago <<entidad>>
+class "Registro de actividad" as Log <<entidad>>
+class Alerta <<derivada: no se guarda>>
+
+Usuario "1" -- "0..*" Movimiento : registra
+Usuario "1" -- "0..*" Cierre : realiza
+Usuario "1" -- "0..*" Recordatorio : anota
+Usuario "1" -- "0..*" Pago : paga
+Usuario "1" -- "0..*" Log : genera
+Movimiento "0..1" -- "0..*" Log : se menciona en
+Cierre "0..*" ..> "0..*" Movimiento : resume (solo los activos del periodo)
+Alerta "0..*" ..> "1..*" Movimiento : se calcula con
+note bottom of Movimiento
+  Un movimiento planificado es una meta de compra.
+  Uno que se repite cada mes es un ingreso constante.
+end note
+@enduml

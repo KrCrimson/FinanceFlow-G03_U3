@@ -1,0 +1,37 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Pro" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Pide exportar: Excel o PDF
+activate S
+S -> S : Comprueba el plan
+alt plan Free
+  S --> U : Ofrece el Plan Pro: «Desbloquea Exportaciones y FinanceFlow Pro»
+else plan Pro
+  S -> S : Comprueba que haya movimientos
+  alt sin movimientos
+    S --> U : Avisa: «No hay datos para exportar» / «No hay datos para generar el reporte en PDF»
+  else con movimientos
+    alt exportar a Excel
+      S -> S : Prepara el archivo: resumen + detalle
+      S --> U : Entrega el archivo para descargar: «Reportes-FinanceFlow-[fecha].csv»
+    else exportar a PDF
+      S --> U : Abre la vista para imprimir: «Reporte Financiero Contable»
+      opt ventanas emergentes bloqueadas
+        S --> U : Avisa: «Por favor permite las ventanas emergentes…»
+      end
+    end
+  end
+end
+deactivate S
+@enduml

@@ -1,0 +1,33 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "MovimientoFormPage\ny DashboardPage" as P
+participant "movimientos-adapter" as W
+participant "Router /api/movimientos" as R
+participant "movimientos.controller" as C
+participant "movimientos.service" as S
+database "movimientos" as M
+U -> P : marca «Ingreso Constante» y guarda
+P -> W : createMovimiento(esRecurrente: true)
+W -> R : POST /api/movimientos
+R -> C : crearMovimiento
+C -> S : crearMovimiento
+S -> M : save()
+C --> W : 201
+U -> P : quita la constancia en el panel
+P -> W : updateMovimiento(id, esRecurrente: false)
+W -> R : PUT /:id
+R -> C : editarMovimiento
+C -> S : editarMovimiento
+S -> M : findByIdAndUpdate
+C --> W : 200
+@enduml

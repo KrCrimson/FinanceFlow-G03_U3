@@ -1,0 +1,40 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "DashboardPage /\nCajaChicaModal" as P
+participant "cierresService" as W
+participant "Router /api/cierres" as R
+participant "cierres.controller" as C
+participant "cierres.service" as S
+database "usuarios y cierres" as M
+U -> P : confirma con dinero contado y contraseña
+P -> W : crearCierre(mensual)
+W -> R : POST / (auth)
+R -> C : crearCierre
+C -> S : crearCierre
+S -> M : Usuario.findById
+S -> S : bcrypt.compare(contraseña)
+alt contraseña incorrecta
+C --> W : 401 { error }
+else correcta
+S -> M : Cierre.findOne(usuario, tipo, periodo)
+alt ya existe
+C --> W : 400 { error }
+else
+S -> M : Movimiento.find (totales)
+S -> S : saldo esperado y diferencia
+S -> M : cierre.save()
+C --> W : 201
+W --> P : cierre registrado
+end
+end
+@enduml

@@ -1,0 +1,20 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 190
+autonumber
+actor "Usuario" as U
+participant "Navbar" as P
+participant "auth-adapter" as W
+U -> P : pulsa «Cerrar Sesión»
+P -> W : logout()
+W -> W : borra el token de localStorage
+W --> P : sesión cerrada
+P -> P : navega a /login (reemplaza el historial)
+@enduml

@@ -1,0 +1,38 @@
+@startuml
+autonumber
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceParticipantBorderColor #1F3864
+skinparam sequenceLifeLineBorderColor #7F7F7F
+skinparam sequenceActorBorderColor #1F3864
+skinparam sequenceArrowColor #1F3864
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam maxMessageSize 220
+actor "Usuario Autenticado" as U
+participant "FinanceFlow\n(sistema)" as S
+U -> S : Elige la pestaña: «Movimientos»
+activate S
+S --> U : Muestra los filtros: sin filtro y muestra la tabla: todos los activos
+deactivate S
+loop mientras ajusta la consulta
+  U -> S : Elige el mes: mes o elige la categoría: categoría
+  activate S
+  S -> S : Filtra: mes Y categoría
+  alt hay movimientos que cumplen
+    S --> U : Muestra la tabla: movimientos filtrados
+  else ninguno cumple
+    S --> U : Avisa: «No hay movimientos. Con los filtros aplicados no se encontraron resultados»
+  end
+  deactivate S
+end
+U -> S : Limpia los filtros
+S --> U : Muestra la tabla: todos los activos
+opt nunca registró movimientos
+  S --> U : Muestra «No hay movimientos»
+end
+opt no se pueden cargar los datos
+  S --> U : Muestra «Error al cargar reportes» y «Reintentar»
+end
+@enduml

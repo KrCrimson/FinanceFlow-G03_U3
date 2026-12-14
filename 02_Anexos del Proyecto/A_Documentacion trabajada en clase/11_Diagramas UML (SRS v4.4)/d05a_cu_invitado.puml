@@ -1,0 +1,36 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam usecaseBackgroundColor #EAF1FB
+skinparam usecaseBorderColor #1F3864
+skinparam rectangleBackgroundColor #FBFCFE
+skinparam rectangleBorderColor #7F7F7F
+skinparam actorBackgroundColor #FFFFFF
+skinparam actorBorderColor #1F3864
+left to right direction
+actor "Usuario Invitado" as INV
+actor "Servicio de correo" as COR
+rectangle "FinanceFlow" {
+  usecase "CU-01\nRegistrar cuenta" as C1
+  usecase "CU-02\nIniciar sesión" as C2
+  usecase "CU-03\nSolicitar recuperación\nde contraseña" as C3
+  usecase "CU-04\nRestablecer contraseña" as C4
+  usecase "Validar los datos\ningresados" as VAL
+  usecase "Verificar el segundo\nfactor (MFA)" as MFAV
+}
+INV --> C1
+INV --> C2
+INV --> C3
+INV --> C4
+C3 --> COR
+C1 ..> VAL : <<include>>
+C2 ..> VAL : <<include>>
+C3 ..> VAL : <<include>>
+C4 ..> VAL : <<include>>
+C3 ..> C2 : <<extend>>
+MFAV ..> C2 : <<extend>>\n(cuenta con MFA)
+@enduml

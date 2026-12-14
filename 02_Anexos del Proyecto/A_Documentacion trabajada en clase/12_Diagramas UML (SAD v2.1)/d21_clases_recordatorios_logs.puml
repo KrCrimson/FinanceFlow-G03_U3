@@ -1,0 +1,64 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 130
+skinparam ArrowColor #1F3864
+skinparam RoundCorner 10
+skinparam classBackgroundColor #EAF1FB
+skinparam classBorderColor #1F3864
+skinparam packageBackgroundColor #FBFCFE
+skinparam packageBorderColor #7F7F7F
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+hide empty members
+skinparam classFontSize 11
+class "logs.controller" as backend_controllers_logs_controller_js <<controlador>> {
+  + crearLog()
+  + listarLogs()
+  + inhabilitarLog()
+}
+class "log.model" as backend_database_log_model_js <<entidad>> {
+  + accion : Texto  [obligatorio]
+  + usuarioId : Referencia(Usuario)  [obligatorio]
+  + movimientoId : Referencia(Movimiento)
+  + fecha : Fecha = ahora
+  + descripcion : Texto
+}
+class "recordatorio.model" as backend_database_recordatorio_model_js <<entidad>> {
+  + userId : Referencia(Usuario)  [obligatorio]
+  + tipo : {prestamo_recibido | prestamo_otorgado | pago_pendiente}  [obligatorio]
+  + descripcion : Texto  [obligatorio]
+  + monto : Número  [obligatorio]
+  + fechaVencimiento : Fecha  [obligatorio]
+  + contacto : Texto
+  + estado : {pendiente | pagado} = pendiente
+  + creadoEn : Fecha = ahora
+  + actualizadoEn : Fecha = ahora
+}
+class "auth" as backend_middlewares_auth_js <<middleware>> {
+  + auth()
+}
+class "logs" as backend_routes_logs_js <<router>> {
+  + POST /api/logs
+  + GET /api/logs
+  + PATCH /api/logs/:id/inhabilitar
+}
+class "recordatorios" as backend_routes_recordatorios_js <<router>> {
+  + GET /api/recordatorios
+  + POST /api/recordatorios
+  + PUT /api/recordatorios/:id
+  + DELETE /api/recordatorios/:id
+}
+class "logs.service" as backend_services_logs_service_js <<servicio>> {
+  + crearLog()
+  + listarLogs()
+  + inhabilitarLog()
+}
+backend_controllers_logs_controller_js ..> backend_services_logs_service_js
+backend_routes_logs_js ..> backend_controllers_logs_controller_js
+backend_routes_logs_js ..> backend_middlewares_auth_js
+backend_routes_recordatorios_js ..> backend_database_recordatorio_model_js
+backend_routes_recordatorios_js ..> backend_middlewares_auth_js
+backend_services_logs_service_js ..> backend_database_log_model_js
+@enduml
